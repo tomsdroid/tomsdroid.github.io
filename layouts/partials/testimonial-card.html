@@ -1,0 +1,44 @@
+{{ $item := .item }}
+{{ $idx := .index | default 0 }}
+{{ $color := $item.color }}
+{{ if not $color }}
+  {{ if eq (mod $idx 2) 0 }}
+    {{ $color = "teal" }}
+  {{ else }}
+    {{ $color = "blue" }}
+  {{ end }}
+{{ end }}
+{{ $initials := $item.initials }}
+{{ if not $initials }}
+  {{ $words := findRE `\S+` ($item.name | default "") }}
+  {{ if ge (len $words) 2 }}
+    {{ $initials = printf "%s%s" (substr (index $words 0) 0 1) (substr (index $words 1) 0 1) | upper }}
+  {{ else if eq (len $words) 1 }}
+    {{ $initials = substr (index $words 0) 0 2 | upper }}
+  {{ end }}
+{{ end }}
+{{ $avatar := $item.avatar | default "" }}
+{{ $avatarSrc := "" }}
+{{ if $avatar }}
+  {{ if or (hasPrefix $avatar "http://") (hasPrefix $avatar "https://") (hasPrefix $avatar "data:") }}
+    {{ $avatarSrc = $avatar }}
+  {{ else }}
+    {{ $avatarSrc = strings.TrimPrefix "/" $avatar | relURL }}
+  {{ end }}
+{{ end }}
+<article class="card testimonial-card">
+  <p class="testimonial-quote">&ldquo;{{ $item.quote }}&rdquo;</p>
+  <div class="testimonial-author">
+    {{ if $avatarSrc }}
+      <div class="avatar avatar-{{ $color }} avatar-photo" data-fallback="{{ $initials }}">
+        <img src="{{ $avatarSrc }}" alt="{{ i18n "testimonial_avatar_alt" (dict "Name" $item.name) }}" loading="lazy" data-fallback-img />
+      </div>
+    {{ else }}
+      <div class="avatar avatar-{{ $color }}" aria-hidden="true">{{ $initials }}</div>
+    {{ end }}
+    <div>
+      <div class="author-name">{{ $item.name }}</div>
+      <div class="author-role">{{ $item.role }}</div>
+    </div>
+  </div>
+</article>

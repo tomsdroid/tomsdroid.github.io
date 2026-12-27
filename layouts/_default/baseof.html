@@ -1,0 +1,248 @@
+{{ $pageTitle := site.Title }}
+{{ if not .IsHome }}
+  {{ $pageTitle = printf "%s ~ %s" .Title site.Params.author }}
+{{ end }}
+
+{{ $pageDesc := site.Params.description }}
+{{ if .IsPage }}
+  {{ with .Params.excerpt }}
+    {{ $pageDesc = . }}
+  {{ else }}
+    {{ with .Description }}
+      {{ $pageDesc = . }}
+    {{ else }}
+      {{ with (.Summary | plainify | truncate 160) }}
+        {{ $pageDesc = . }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ else if .Description }}
+  {{ $pageDesc = .Description }}
+{{ end }}
+
+{{ $ogImage := site.Params.ogImage | default "" }}
+{{ if .IsPage }}
+  {{ $thumb := partial "extract-thumb.html" . }}
+  {{ if $thumb }}
+    {{ $ogImage =$thumb | absURL }}
+  {{ end }}
+{{ end }}
+
+{{ $logoSrc := strings.TrimPrefix "/" (site.Params.logoImage | default "/assets/images/logo.png") | relURL }}
+{{ $faviconSrc := strings.TrimPrefix "/" (site.Params.favicon | default "/assets/images/logo.svg") | relURL }}
+
+{{ $currentLangLabel := site.Params.langLabel | default (site.Language.Lang | upper) }}
+{{ $nextLang := "" }}
+{{ $nextUrl := "" }}
+{{ if .IsTranslated }}
+  {{ $t := index .Translations 0 }}
+  {{ $nextLang =$t.Language.Lang | upper }}
+  {{ $nextUrl =$t.RelPermalink }}
+{{ else }}
+  {{ range site.Home.AllTranslations }}
+    {{ if ne .Language.Lang $.Language.Lang }}
+      {{ $nextLang = .Language.Lang | upper }}
+      {{ $nextUrl = .RelPermalink }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $chatCfg := site.Params.chat | default dict }}
+{{ $appConfig := dict
+  "email" site.Params.email
+  "githubUrl" site.Params.githubUrl
+  "initials" (site.Params.initials | default "TA")
+  "themeDarkLabel" (i18n "theme_to_dark")
+  "themeLightLabel" (i18n "theme_to_light")
+  "copyEmailLabel" (i18n "copy_email")
+  "copyEmailDone" (i18n "copy_email_done")
+  "copyEmailFail" (i18n "copy_email_fail")
+  "shareLabel" (i18n "share")
+  "shareCopied" (i18n "share_copied")
+  "chat" (dict
+    "endpoint" (site.Params.chatEndpoint | default "")
+    "storageKey" (printf "%s_%s" (site.Params.chatStorageKey | default "tomsdroid_chat_history") site.Language.Lang)
+    "maxMessages" (site.Params.chatMaxMessages | default 40)
+    "title" ($chatCfg.title | default site.Params.author)
+    "subtitle" ($chatCfg.subtitle | default (i18n "chat_subtitle"))
+    "ariaLabel" (i18n "chat_aria" (dict "Author" site.Params.author))
+    "clearLabel" (i18n "chat_clear")
+    "closeLabel" (i18n "chat_close")
+    "openLabel" (i18n "chat_open")
+    "placeholder" ($chatCfg.placeholder | default (i18n "chat_placeholder"))
+    "sendLabel" (i18n "chat_send")
+    "typingLabel" (i18n "chat_typing")
+    "welcomeMessage" ($chatCfg.welcomeMessage | default (i18n "chat_welcome"))
+    "defaultReply" ($chatCfg.defaultReply | default (i18n "chat_default_reply"))
+    "quickReplies" ($chatCfg.quickReplies | default slice)
+    "replies" ($chatCfg.replies | default slice)
+  )
+  "testimonials" (dict
+    "endpoint" (site.Params.testimonialEndpoint | default "")
+    "storageKey" (site.Params.testimonialStorageKey | default "tomsdroid_reviews")
+    "featuredLimit" (site.Params.featuredTestimonialsCount | default 2)
+    "maxLength" (site.Params.testimonialMaxLength | default 360)
+    "avatarAlt" (i18n "testimonial_avatar_alt" (dict "Name" "{name}"))
+    "submitLabel" (i18n "review_submit")
+    "submittingLabel" (i18n "review_submitting")
+    "successRemote" (i18n "review_success_remote")
+    "successPending" (i18n "review_success_pending")
+    "successLocal" (i18n "review_success_local")
+    "errorRequired" (i18n "review_error_required")
+    "errorAvatar" (i18n "review_error_avatar")
+    "errorNetwork" (i18n "review_error_network")
+  )
+}}
+
+<!doctype html>
+<html lang="{{ site.Language.Lang }}" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDesc }}" />
+
+    <meta property="og:url" content="{{ .Permalink }}" />
+    <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
+    <meta property="og:title" content="{{ $pageTitle }}" />
+    <meta property="og:description" content="{{ $pageDesc }}" />
+    {{ with $ogImage }}
+    <meta property="og:image" content="{{ . }}" />
+    {{ end }}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="{{ $pageTitle }}" />
+    <meta property="twitter:description" content="{{ $pageDesc }}" />
+    {{ with $ogImage }}
+    <meta property="twitter:image" content="{{ . }}" />
+    {{ end }}
+
+    <link rel="shortcut icon" href="{{ $faviconSrc }}" type="image/svg+xml" />
+
+    <script>
+      (function () {
+        let theme = "light";
+        try {
+          const saved = localStorage.getItem("theme");
+          if (saved === "dark" || saved === "light") {
+            theme = saved;
+          } else if (
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+          ) {
+            theme = "dark";
+          }
+        } catch (err) {}
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      })();
+    </script>
+
+    {{ if site.Params.enableGoogleFonts }}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    {{ end }}
+    <link rel="stylesheet" href="{{ "assets/css/index.css" | relURL }}" />
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="{{ "" | relLangURL }}" class="brand">
+          <div class="logo">
+            <img src="{{ $logoSrc }}" alt="{{ i18n "logo_alt" (dict "Author" site.Params.author) }}" width="40" height="40" />
+          </div>
+          <div class="logo-text">
+            <span class="brand-name">{{ site.Params.author }}</span>
+            <span class="brand-role">{{ site.Params.role }}</span>
+          </div>
+        </a>
+
+        <nav class="navigate" id="navMenu" aria-label="{{ i18n "nav_aria" }}">
+          {{ range site.Menus.main }}
+            {{ $itemUrl := partial "href.html" .URL }}
+            {{ $isActive := or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) (eq $.RelPermalink $itemUrl) }}
+            {{ if and (not $isActive) (eq .Identifier "blog") (eq $.Section "blogs") }}
+              {{ $isActive = true }}
+            {{ end }}
+            {{ if and (not $isActive) (eq .Identifier "projects") (eq $.Section "projects") }}
+              {{ $isActive = true }}
+            {{ end }}
+            <a href="{{ $itemUrl }}" class="nav-link{{ if $isActive }} active{{ end }}"{{ if $isActive }} aria-current="page"{{ end }}>{{ .Name }}</a>
+          {{ end }}
+        </nav>
+
+        <div class="actions">
+          {{ if $nextUrl }}
+          <a
+            href="{{ $nextUrl }}"
+            id="switchLang"
+            class="action-btn lang-btn"
+            aria-label="{{ i18n "switch_lang_aria" (dict "Lang" $nextLang) }}"
+            title="{{ i18n "switch_lang_aria" (dict "Lang" $nextLang) }}"
+          >
+            {{ $currentLangLabel }}
+          </a>
+          {{ end }}
+
+          <button
+            type="button"
+            id="themeToggle"
+            class="action-btn icon-btn"
+            aria-label="{{ i18n "theme_to_dark" }}"
+            aria-pressed="false"
+            title="{{ i18n "theme_to_dark" }}"
+          >
+            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278M4.858 1.311A7.27 7.27 0 0 0 1.025 7.71c0 4.02 3.279 7.276 7.319 7.276a7.32 7.32 0 0 0 5.205-2.162q-.506.063-1.029.063c-4.61 0-8.343-3.714-8.343-8.29 0-1.167.242-2.278.681-3.286" />
+            </svg>
+            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="btn-chat"
+            class="action-btn icon-btn"
+            aria-label="{{ i18n "chat_open" }}"
+            title="{{ i18n "chat_open" }}"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4.414A2 2 0 0 0 3 11.586l-2 2V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12.793a.5.5 0 0 0 .854.353l2.853-2.853A1 1 0 0 1 4.414 12H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z" />
+              <path d="M5 6a1 1 0 1 1-2 0 1 1 0 0 1 2 0m4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0m4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="menuToggle"
+            class="action-btn icon-btn menu-toggle"
+            aria-label="{{ i18n "menu_toggle_aria" }}"
+            aria-controls="navMenu"
+            aria-expanded="false"
+          >
+            <svg class="icon-menu" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5" />
+            </svg>
+            <svg class="icon-close" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="appMain">
+      {{ block "main" . }}{{ end }}
+    </main>
+
+    <script type="application/json" id="appConfig">{{ $appConfig | jsonify | safeJS }}</script>
+    <script src="{{ "assets/js/script.js" | relURL }}"></script>
+  </body>
+</html>

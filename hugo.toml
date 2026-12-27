@@ -1,0 +1,508 @@
+baseURL = "https://tomsdroid.github.io/"
+locale = "id"
+defaultContentLanguage = "id"
+defaultContentLanguageInSubdir = false
+title = "Tomy Aliyansyah ~ @tomsdroid"
+disableKinds = ["taxonomy", "term"]
+
+[permalinks]
+  blogs = "/blog/:slugorcontentbasename/"
+  projects = "/projects/:slugorcontentbasename/"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    noClasses = true
+    style = "github-dark"
+    tabWidth = 2
+
+[params]
+  author = "Tomy Aliyansyah"
+  handle = "@tomsdroid"
+  initials = "TA"
+  email = "toms@palembangpy.org"
+  githubUrl = "https://github.com/tomsdroid"
+  location = "Palembang, Indonesia"
+  logoImage = "/assets/images/logo.png"
+  favicon = "/assets/images/logo.svg"
+  profileImage = "/assets/images/profile.webp"
+  aboutImage = "/assets/images/about.webp"
+  sponsorImage = "/assets/images/ads.webp"
+  adFallbackLabel = "AD"
+  ogImage = "https://opengraph.b-cdn.net/production/images/13fb6b3b-ae62-4c50-a030-8080c6772866.png?token=KR0juCdLhnbPc_77e0lbqzXLKQPj7qVLczYPST8WL_A&height=675&width=1200&expires=33287085566"
+  enableGoogleFonts = true
+  featuredProjectsCount = 2
+  featuredTestimonialsCount = 2
+  relatedPostsCount = 3
+  chatStorageKey = "tomsdroid_chat_history"
+  chatMaxMessages = 40
+  testimonialEndpoint = "https://kfdprkpplagjbkgrchfr.supabase.co/functions/v1/portfolio-api/api/testimonials"
+  testimonialStorageKey = "tomsdroid_reviews"
+  testimonialMaxLength = 360
+  chatEndpoint = "https://kfdprkpplagjbkgrchfr.supabase.co/functions/v1/portfolio-api/api/chat"
+
+[languages]
+  [languages.id]
+    locale = "id"
+    weight = 1
+    title = "Tomy Aliyansyah ~ @tomsdroid"
+
+    [[languages.id.menus.main]]
+      identifier = "home"
+      name = "Home"
+      url = "/"
+      weight = 10
+
+    [[languages.id.menus.main]]
+      identifier = "about"
+      name = "About"
+      url = "/about/"
+      weight = 20
+
+    [[languages.id.menus.main]]
+      identifier = "blog"
+      name = "Blog"
+      url = "/blog/"
+      weight = 30
+
+    [[languages.id.menus.main]]
+      identifier = "projects"
+      name = "Projects"
+      url = "/projects/"
+      weight = 40
+
+    [[languages.id.menus.main]]
+      identifier = "contact"
+      name = "Contact"
+      url = "/contact/"
+      weight = 50
+
+    [languages.id.params]
+      langLabel = "ID"
+      role = "Fullstack Developer"
+      description = "Tomy Aliyansyah, Fullstack Developer & Digital Creative dari Indonesia. Portofolio proyek web, arsitektur API, catatan teknis, dan komunitas PalembangPy."
+      photoLocation = "Palembang, ID"
+      photoStack = "Python · Rust · Go"
+      photoHandle = "@tomsdroid"
+
+      [languages.id.params.categoryLabels]
+        palembangpy = "PalembangPy"
+        web-api = "Web & API"
+        web-apps = "Web Apps"
+        backend-api = "Backend & API"
+        backend = "Backend"
+        umum = "Umum"
+
+      [languages.id.params.hero]
+        status = "Tersedia untuk Kolaborasi & Proyek Baru"
+        title = "Membangun Produk Web Cepat, Rapi & Skala Produksi."
+        description = "Halo, saya **Tomy Aliyansyah** — Fullstack Developer yang merancang arsitektur API berkinerja tinggi, sistem e-commerce, dan antarmuka responsif dengan CSS & JavaScript murni maupun React."
+        primaryCtaLabel = "Lihat Studi Kasus"
+        primaryCtaUrl = "/projects/"
+        secondaryCtaLabel = "Salin Email"
+        stackHeading = "Teknologi yang Saya Gunakan"
+        experienceHeading = "Ringkasan Pengalaman"
+
+        [[languages.id.params.hero.techStack]]
+          label = "Frontend"
+          items = ["HTML & CSS", "JavaScript", "React", "Responsive UI"]
+
+        [[languages.id.params.hero.techStack]]
+          label = "Backend & API"
+          items = ["Python", "Rust", "Go", "Node.js"]
+
+        [[languages.id.params.hero.techStack]]
+          label = "Data & Infrastruktur"
+          items = ["PostgreSQL", "Redis", "Docker"]
+
+        [[languages.id.params.hero.experience]]
+          title = "Fullstack Developer & Digital Creative"
+          meta = "Web Apps & API Architecture"
+          desc = "Merancang sistem e-commerce, API gateway berlatensi rendah, serta antarmuka modern yang cepat dan mudah dipelihara."
+
+        [[languages.id.params.hero.experience]]
+          title = "Kontributor & Pembicara Komunitas"
+          meta = "PalembangPy · Meetup & Open Source"
+          desc = "Berbagi praktik arsitektur Python backend hingga deployment bersama komunitas developer di Palembang."
+
+      [languages.id.params.community]
+        badge = "Komunitas Python"
+        title = "PalembangPy"
+        desc = "Wadah belajar, meetup bulanan, dan kolaborasi open-source bagi developer Python di Palembang."
+        ctaLabel = "Gabung & Baca Catatan"
+        ctaUrl = "/blog/"
+
+      [languages.id.params.about]
+        badge = "Tentang Saya & Komunitas"
+        title = "Menggabungkan Rekayasa Sistem dengan Pengalaman Pengguna."
+        desc = "Saya **Tomy Aliyansyah**, Fullstack Developer yang berbasis di Palembang. Selain membangun produk digital dan API berkinerja tinggi, saya aktif berbagi dan menggerakkan ekosistem developer Python lokal bersama komunitas **PalembangPy**."
+        photoCtaLabel = "Baca Blog"
+        photoCtaUrl = "/blog/"
+        testimonialsTitle = "Testimoni Klien & Rekan"
+        testimonialsSubtitle = "Umpan balik dari kolaborasi proyek digital dan komunitas."
+        contactTitle = "Kontak & Kolaborasi"
+        contactSubtitle = "Terbuka untuk diskusi proyek web, arsitektur API, sesi komunitas, maupun penempatan sponsor."
+        contactBtnLabel = "Halaman Kontak"
+        contactBtnUrl = "/contact/"
+        reviewFormBadge = "Tulis Ulasan"
+        reviewFormTitle = "Bagikan Pengalaman Kolaborasi"
+        reviewFormSubtitle = "Pernah bekerja sama di proyek web, API, atau sesi PalembangPy? Tulis ulasanmu di sini."
+
+        [[languages.id.params.about.metrics]]
+          value = "5+ Tahun"
+          label = "Pengalaman Fullstack"
+
+        [[languages.id.params.about.metrics]]
+          value = "24+ Proyek"
+          label = "Web, API & Sistem"
+
+        [[languages.id.params.about.metrics]]
+          value = "PalembangPy"
+          label = "Penggerak Komunitas"
+
+      [languages.id.params.projects]
+        homeTitle = "Proyek Pilihan"
+        homeLinkLabel = "Semua Proyek"
+        badge = "Kurasi Karya oleh Tomy Aliyansyah"
+        title = "Karya & Studi Kasus"
+        description = "Eksplorasi proyek web, arsitektur backend, dan sistem interaktif."
+        searchPlaceholder = "Cari proyek (Ctrl+K)..."
+        emptyState = "Tidak ada proyek yang sesuai dengan kata kunci atau kategori tersebut."
+
+      [languages.id.params.blog]
+        eyebrow = "Catatan Teknis & Komunitas"
+        title = "Blog & Tulisan"
+        description = "Berbagi praktik terbaik seputar Python, arsitektur web, dan kegiatan PalembangPy."
+        searchPlaceholder = "Cari artikel (Ctrl+K)..."
+        featuredBadge = "Artikel Pilihan"
+        emptyState = "Tidak ada artikel yang cocok dengan pencarian atau kategori ini."
+
+      [languages.id.params.testimonials]
+        homeTitle = "Testimoni Klien & Komunitas"
+        homeLinkLabel = "Lihat Semua"
+
+      [languages.id.params.contact]
+        badge = "Terbuka untuk Kolaborasi"
+        title = "Kontak & Kerja Sama"
+        description = "Diskusikan proyek web, arsitektur API, sesi komunitas PalembangPy, atau penempatan sponsor."
+
+      [languages.id.params.notFound]
+        code = "404"
+        title = "Halaman Tidak Ditemukan"
+        description = "Tautan yang kamu buka belum tersedia atau sudah dipindahkan."
+        primaryLabel = "Kembali ke Beranda"
+        primaryUrl = "/"
+        secondaryLabel = "Lihat Proyek"
+        secondaryUrl = "/projects/"
+
+      [languages.id.params.ad.sidebar]
+        badge = "Sponsored · Ad Slot"
+        meta = "300×250 / Native"
+        title = "Ruang Iklan & Partner"
+        desc = "Area siap pakai untuk Google AdSense, sponsor SaaS, atau promo produk digital."
+        ctaLabel = "Info Penempatan Iklan"
+        ctaUrl = "/contact/"
+
+      [languages.id.params.ad.banner]
+        badge = "Sponsored · 728×90 Leaderboard"
+        meta = "AdSense Ready"
+        desc = "Ruang iklan responsif untuk Google AdSense, sponsor developer tools, atau layanan cloud."
+        ctaLabel = "Pasang Iklan"
+        ctaUrl = "/contact/"
+
+      [languages.id.params.ad.inArticle]
+        title = "Sponsored · In-Article Ad"
+        desc = "Ruang iklan responsif di dalam artikel untuk sponsor developer atau AdSense."
+        meta = "Native Slot"
+
+      [languages.id.params.ad.detailSidebar]
+        meta = "Sponsored · 300×250"
+        desc = "Ruang iklan untuk sponsor layanan cloud, API tools, atau Google AdSense."
+
+      [languages.id.params.ad.mediaKit]
+        badge = "Sponsored · Media Kit"
+        title = "Penempatan Iklan & Sponsor"
+        desc = "Tersedia slot 300×250 native di beranda, banner 728×90 leaderboard di halaman proyek dan blog, serta in-article sponsor di halaman baca artikel."
+        ctaLabel = "Lihat Portofolio Proyek"
+        ctaUrl = "/projects/"
+
+      [languages.id.params.chat]
+        title = "Tomy Aliyansyah"
+        subtitle = "Asisten Portofolio"
+        welcomeMessage = "Halo, saya asisten portofolio Tomy Aliyansyah. Ada yang ingin ditanyakan seputar proyek, PalembangPy, atau kolaborasi?"
+        placeholder = "Tulis pesan..."
+        defaultReply = "Terima kasih atas pesannya. Untuk diskusi lebih lanjut, silakan kirim email ke {email} atau buka halaman /contact."
+
+        [[languages.id.params.chat.quickReplies]]
+          label = "Kolaborasi Proyek"
+          text = "Info kolaborasi proyek"
+
+        [[languages.id.params.chat.quickReplies]]
+          label = "PalembangPy"
+          text = "Tentang komunitas PalembangPy"
+
+        [[languages.id.params.chat.quickReplies]]
+          label = "Ruang Iklan"
+          text = "Info pasang iklan & sponsor"
+
+        [[languages.id.params.chat.quickReplies]]
+          label = "Kontak"
+          text = "Bagaimana cara menghubungi Tomy?"
+
+        [[languages.id.params.chat.replies]]
+          keywords = ["proyek", "kolaborasi", "jasa", "hire"]
+          text = "Tomy terbuka untuk kolaborasi aplikasi web, API backend, maupun sistem skala produksi. Lihat karya di /projects atau kirim detail proyek ke {email}."
+
+        [[languages.id.params.chat.replies]]
+          keywords = ["palembangpy", "komunitas", "python"]
+          text = "PalembangPy adalah komunitas belajar dan kolaborasi open-source bagi developer Python di Palembang. Catatan meetup tersedia di halaman /blog."
+
+        [[languages.id.params.chat.replies]]
+          keywords = ["iklan", "sponsor", "ads"]
+          text = "Slot sponsor tersedia dalam format 300×250 native, 728×90 leaderboard, dan in-article ad. Info lebih lengkap ada di /contact atau email {email}."
+
+        [[languages.id.params.chat.replies]]
+          keywords = ["kontak", "email", "hubungi", "github"]
+          text = "Email: {email}\nGitHub: {github}\nKamu juga bisa langsung membuka halaman /contact."
+
+        [[languages.id.params.chat.replies]]
+          keywords = ["stack", "teknologi", "bahasa"]
+          text = "Teknologi utama yang digunakan meliputi HTML, CSS, JavaScript, React, Python, Rust, Go, Node.js, PostgreSQL, Redis, dan Docker."
+
+        [[languages.id.params.chat.replies]]
+          keywords = ["halo", "hai", "hi"]
+          text = "Halo! Silakan pilih topik cepat di bawah atau tulis pertanyaanmu seputar proyek, blog, dan kolaborasi."
+
+  [languages.en]
+    locale = "en"
+    weight = 2
+    title = "Tomy Aliyansyah ~ @tomsdroid"
+
+    [[languages.en.menus.main]]
+      identifier = "home"
+      name = "Home"
+      url = "/"
+      weight = 10
+
+    [[languages.en.menus.main]]
+      identifier = "about"
+      name = "About"
+      url = "/about/"
+      weight = 20
+
+    [[languages.en.menus.main]]
+      identifier = "blog"
+      name = "Blog"
+      url = "/blog/"
+      weight = 30
+
+    [[languages.en.menus.main]]
+      identifier = "projects"
+      name = "Projects"
+      url = "/projects/"
+      weight = 40
+
+    [[languages.en.menus.main]]
+      identifier = "contact"
+      name = "Contact"
+      url = "/contact/"
+      weight = 50
+
+    [languages.en.params]
+      langLabel = "EN"
+      role = "Fullstack Developer"
+      description = "Tomy Aliyansyah, Fullstack Developer & Digital Creative from Indonesia. Portfolio of web projects, API architecture, technical notes, and PalembangPy community."
+      photoLocation = "Palembang, ID"
+      photoStack = "Python · Rust · Go"
+      photoHandle = "@tomsdroid"
+
+      [languages.en.params.categoryLabels]
+        palembangpy = "PalembangPy"
+        web-api = "Web & API"
+        web-apps = "Web Apps"
+        backend-api = "Backend & API"
+        backend = "Backend"
+        umum = "General"
+
+      [languages.en.params.hero]
+        status = "Available for Collaboration & New Projects"
+        title = "Building Fast, Clean & Production-Ready Web Products."
+        description = "Hi, I'm **Tomy Aliyansyah** — a Fullstack Developer designing high-performance API architectures, e-commerce systems, and responsive interfaces with vanilla CSS & JavaScript or React."
+        primaryCtaLabel = "View Case Studies"
+        primaryCtaUrl = "/projects/"
+        secondaryCtaLabel = "Copy Email"
+        stackHeading = "Technologies I Work With"
+        experienceHeading = "Experience Summary"
+
+        [[languages.en.params.hero.techStack]]
+          label = "Frontend"
+          items = ["HTML & CSS", "JavaScript", "React", "Responsive UI"]
+
+        [[languages.en.params.hero.techStack]]
+          label = "Backend & API"
+          items = ["Python", "Rust", "Go", "Node.js"]
+
+        [[languages.en.params.hero.techStack]]
+          label = "Data & Infrastructure"
+          items = ["PostgreSQL", "Redis", "Docker"]
+
+        [[languages.en.params.hero.experience]]
+          title = "Fullstack Developer & Digital Creative"
+          meta = "Web Apps & API Architecture"
+          desc = "Designing e-commerce platforms, low-latency API gateways, and modern maintainable interfaces."
+
+        [[languages.en.params.hero.experience]]
+          title = "Community Contributor & Speaker"
+          meta = "PalembangPy · Meetups & Open Source"
+          desc = "Sharing practical Python backend architecture and deployment workflows with developers in Palembang."
+
+      [languages.en.params.community]
+        badge = "Python Community"
+        title = "PalembangPy"
+        desc = "A space for learning, monthly meetups, and open-source collaboration among Python developers in Palembang."
+        ctaLabel = "Join & Read Notes"
+        ctaUrl = "/blog/"
+
+      [languages.en.params.about]
+        badge = "About Me & Community"
+        title = "Combining Systems Engineering with User Experience."
+        desc = "I'm **Tomy Aliyansyah**, a Fullstack Developer based in Palembang. Beyond building digital products and high-performance APIs, I help grow the local Python developer ecosystem through **PalembangPy**."
+        photoCtaLabel = "Read Blog"
+        photoCtaUrl = "/blog/"
+        testimonialsTitle = "Client & Community Testimonials"
+        testimonialsSubtitle = "Feedback from digital product collaborations and community sessions."
+        contactTitle = "Contact & Collaboration"
+        contactSubtitle = "Open for web project discussions, API architecture, community talks, and sponsorship placements."
+        contactBtnLabel = "Contact Page"
+        contactBtnUrl = "/contact/"
+        reviewFormBadge = "Write a Review"
+        reviewFormTitle = "Share Your Collaboration Experience"
+        reviewFormSubtitle = "Collaborated on a web project, API, or PalembangPy session? Leave a review below."
+
+        [[languages.en.params.about.metrics]]
+          value = "5+ Years"
+          label = "Fullstack Experience"
+
+        [[languages.en.params.about.metrics]]
+          value = "24+ Projects"
+          label = "Web, API & Systems"
+
+        [[languages.en.params.about.metrics]]
+          value = "PalembangPy"
+          label = "Community Organizer"
+
+      [languages.en.params.projects]
+        homeTitle = "Featured Projects"
+        homeLinkLabel = "All Projects"
+        badge = "Curated Works by Tomy Aliyansyah"
+        title = "Projects & Case Studies"
+        description = "Explorations in web applications, backend architecture, and interactive systems."
+        searchPlaceholder = "Search projects (Ctrl+K)..."
+        emptyState = "No projects match that keyword or category."
+
+      [languages.en.params.blog]
+        eyebrow = "Technical Notes & Community"
+        title = "Blog & Writing"
+        description = "Sharing practical insights on Python, web architecture, and PalembangPy meetups."
+        searchPlaceholder = "Search articles (Ctrl+K)..."
+        featuredBadge = "Featured Article"
+        emptyState = "No articles match that search or category."
+
+      [languages.en.params.testimonials]
+        homeTitle = "Client & Community Testimonials"
+        homeLinkLabel = "View All"
+
+      [languages.en.params.contact]
+        badge = "Open for Collaboration"
+        title = "Contact & Partnerships"
+        description = "Discuss web projects, API architecture, PalembangPy community talks, or sponsorship placements."
+
+      [languages.en.params.notFound]
+        code = "404"
+        title = "Page Not Found"
+        description = "The link you opened is unavailable or has been moved."
+        primaryLabel = "Back to Home"
+        primaryUrl = "/"
+        secondaryLabel = "Browse Projects"
+        secondaryUrl = "/projects/"
+
+      [languages.en.params.ad.sidebar]
+        badge = "Sponsored · Ad Slot"
+        meta = "300×250 / Native"
+        title = "Ad & Partner Space"
+        desc = "Ready-to-use slot for Google AdSense, SaaS sponsors, or digital product promotions."
+        ctaLabel = "Advertising Info"
+        ctaUrl = "/contact/"
+
+      [languages.en.params.ad.banner]
+        badge = "Sponsored · 728×90 Leaderboard"
+        meta = "AdSense Ready"
+        desc = "Responsive ad slot for Google AdSense, developer tool sponsors, or cloud services."
+        ctaLabel = "Sponsor Here"
+        ctaUrl = "/contact/"
+
+      [languages.en.params.ad.inArticle]
+        title = "Sponsored · In-Article Ad"
+        desc = "Responsive in-article ad space for developer sponsors or AdSense."
+        meta = "Native Slot"
+
+      [languages.en.params.ad.detailSidebar]
+        meta = "Sponsored · 300×250"
+        desc = "Ad placement for cloud services, API tools, or Google AdSense."
+
+      [languages.en.params.ad.mediaKit]
+        badge = "Sponsored · Media Kit"
+        title = "Advertising & Sponsorship"
+        desc = "Available placements include a 300×250 native slot on home, 728×90 leaderboard banners on projects and blog pages, and in-article slots."
+        ctaLabel = "View Project Portfolio"
+        ctaUrl = "/projects/"
+
+      [languages.en.params.chat]
+        title = "Tomy Aliyansyah"
+        subtitle = "Portfolio Assistant"
+        welcomeMessage = "Hi, I'm Tomy Aliyansyah's portfolio assistant. Ask me anything about projects, PalembangPy, or collaborations."
+        placeholder = "Write a message..."
+        defaultReply = "Thanks for reaching out. For further discussion, send an email to {email} or visit /en/contact."
+
+        [[languages.en.params.chat.quickReplies]]
+          label = "Project Inquiry"
+          text = "Project collaboration info"
+
+        [[languages.en.params.chat.quickReplies]]
+          label = "PalembangPy"
+          text = "About PalembangPy community"
+
+        [[languages.en.params.chat.quickReplies]]
+          label = "Sponsorship"
+          text = "Ad and sponsorship info"
+
+        [[languages.en.params.chat.quickReplies]]
+          label = "Contact"
+          text = "How can I contact Tomy?"
+
+        [[languages.en.params.chat.replies]]
+          keywords = ["project", "collaboration", "hire", "work"]
+          text = "Tomy is open for web app, backend API, and production-scale collaborations. Browse /en/projects or send details to {email}."
+
+        [[languages.en.params.chat.replies]]
+          keywords = ["palembangpy", "community", "python"]
+          text = "PalembangPy is a learning and open-source community for Python developers in Palembang. Meetup notes live in /en/blog."
+
+        [[languages.en.params.chat.replies]]
+          keywords = ["ad", "sponsor", "ads"]
+          text = "Sponsor slots are available as 300×250 native, 728×90 leaderboard, and in-article ads. Visit /en/contact or email {email}."
+
+        [[languages.en.params.chat.replies]]
+          keywords = ["contact", "email", "reach", "github"]
+          text = "Email: {email}\nGitHub: {github}\nYou can also visit /en/contact."
+
+        [[languages.en.params.chat.replies]]
+          keywords = ["stack", "tech", "language"]
+          text = "Core technologies include HTML, CSS, JavaScript, React, Python, Rust, Go, Node.js, PostgreSQL, Redis, and Docker."
+
+        [[languages.en.params.chat.replies]]
+          keywords = ["hello", "hi", "hey"]
+          text = "Hello! Choose a quick topic below or ask about projects, articles, or collaborations."
+

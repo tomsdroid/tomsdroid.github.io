@@ -1,0 +1,158 @@
+{{ define "main" }}
+{{ $about := site.Params.about | default dict }}
+{{ $ad := site.Params.ad | default dict }}
+{{ $adBanner := $ad.aboutBanner | default ($ad.banner | default dict) }}
+{{ $initials := site.Params.initials | default "TA" }}
+{{ $aboutImg := site.Params.aboutImage | default (site.Params.profileImage | default "/assets/images/profile.jpg") }}
+{{ $aboutSrc := strings.TrimPrefix "/" $aboutImg | relURL }}
+
+<div class="page-container">
+  <section class="about-hero-grid" aria-label="{{ i18n "about_profile_aria" (dict "Author" site.Params.author) }}">
+    <div class="card about-hero-card">
+      <div class="about-intro">
+        {{ with $about.badge }}
+        <span class="pill-badge">{{ . }}</span>
+        {{ end }}
+        <h1 class="about-title">{{ $about.title | default .Title }}</h1>
+        <p class="about-desc">{{ $about.desc | default site.Params.description | markdownify }}</p>
+      </div>
+
+      {{ with $about.metrics }}
+      <div class="metrics-row">
+        {{ range . }}
+        <div>
+          <div class="metric-value">{{ .value }}</div>
+          <div class="metric-label">{{ .label }}</div>
+        </div>
+        {{ end }}
+      </div>
+      {{ end }}
+    </div>
+
+    <aside class="card about-photo-card">
+      <div class="about-photo-frame about-photo-decorated">
+        <span class="hero-photo-frame" aria-hidden="true"></span>
+        <div class="hero-photo-media" data-fallback="{{ $initials }}">
+          <img src="{{ $aboutSrc }}" alt="{{ i18n "profile_photo_alt" (dict "Author" site.Params.author) }}" data-fallback-img />
+        </div>
+        {{ with (site.Params.photoHandle | default site.Params.handle) }}
+        <div class="photo-chip photo-chip-handle" aria-hidden="true">
+          <span>{{ . }}</span>
+        </div>
+        {{ end }}
+      </div>
+      <div class="about-photo-footer">
+        <div>
+          <div class="author-name">{{ site.Params.author }}</div>
+          <div class="author-role">{{ site.Params.location }}</div>
+        </div>
+        {{ with $about.photoCtaLabel }}
+        <a href="{{ partial "href.html" ($about.photoCtaUrl | default "/blog/") }}" class="btn btn-teal btn-sm">{{ . }}</a>
+        {{ end }}
+      </div>
+    </aside>
+  </section>
+
+  {{ $rawTestimonials := hugo.Data.testimonials }}
+  {{ with index hugo.Data site.Language.Lang }}
+    {{ with .testimonials }}
+      {{ $rawTestimonials = . }}
+    {{ end }}
+  {{ end }}
+  {{ with $rawTestimonials }}
+  <section class="page-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">{{ $about.testimonialsTitle | default (i18n "testimonials_home_title") }}</h2>
+        {{ with $about.testimonialsSubtitle }}
+        <p class="section-subtitle">{{ . }}</p>
+        {{ end }}
+      </div>
+    </div>
+
+    <div class="testimonials-grid-3" data-testimonials-list="about">
+      {{ range $idx, $item := . }}
+        {{ partial "testimonial-card.html" (dict "item" $item "index" $idx) }}
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  {{ $hasEndpoint := ne (site.Params.testimonialEndpoint | default "") "" }}
+  {{ $maxLen := site.Params.testimonialMaxLength | default 360 }}
+  <section class="page-section" id="tulis-ulasan">
+    <div class="card review-form-card">
+      <div class="review-form-header">
+        {{ with $about.reviewFormBadge }}
+        <span class="pill-badge">{{ . }}</span>
+        {{ end }}
+        <h2 class="section-title">{{ $about.reviewFormTitle | default (i18n "review_submit") }}</h2>
+        {{ with $about.reviewFormSubtitle }}
+        <p class="section-subtitle">{{ . }}</p>
+        {{ end }}
+      </div>
+
+      <form id="testimonialForm" class="review-form" novalidate>
+        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="review-form-row">
+          <label class="form-field">
+            <span class="form-label">{{ i18n "review_name_label" }}</span>
+            <input type="text" name="name" class="form-input" maxlength="80" placeholder="{{ i18n "review_name_placeholder" }}" required />
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">{{ i18n "review_role_label" }}</span>
+            <input type="text" name="role" class="form-input" maxlength="80" placeholder="{{ i18n "review_role_placeholder" }}" required />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span class="form-label">{{ i18n "review_avatar_label" }}</span>
+          <input type="url" name="avatar" class="form-input" maxlength="300" placeholder="{{ i18n "review_avatar_placeholder" }}" />
+        </label>
+
+        <label class="form-field">
+          <span class="form-label">{{ i18n "review_quote_label" }}</span>
+          <textarea name="quote" class="form-textarea" rows="4" maxlength="{{ $maxLen }}" placeholder="{{ i18n "review_quote_placeholder" }}" required></textarea>
+          <span class="form-counter"><span data-review-count>0</span>/{{ $maxLen }}</span>
+        </label>
+
+        <div class="review-form-footer">
+          <p class="form-note">
+            {{ if $hasEndpoint }}{{ i18n "review_note_remote" }}{{ else }}{{ i18n "review_note_local" }}{{ end }}
+          </p>
+          <button type="submit" class="btn btn-teal" data-review-submit>{{ i18n "review_submit" }}</button>
+        </div>
+
+        <p class="form-status is-hidden" data-review-status role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  {{ if $adBanner.desc }}
+  <section class="ad-banner" aria-label="{{ i18n "ad_aria" }}">
+    <div class="ad-banner-content">
+      <span class="ad-banner-title">{{ $adBanner.badge }}</span>
+      <p class="ad-banner-desc">{{ $adBanner.desc }}</p>
+    </div>
+    <span class="ad-meta">{{ $adBanner.meta }}</span>
+  </section>
+  {{ end }}
+
+  <section class="card contact-card" id="kontak">
+    <div class="contact-info">
+      <h2 class="section-title">{{ $about.contactTitle }}</h2>
+      <p class="section-subtitle">{{ $about.contactSubtitle }}</p>
+    </div>
+    <div class="contact-actions">
+      <button type="button" class="btn btn-outline" data-copy-email="{{ site.Params.email }}">
+        <span data-copy-label>{{ i18n "copy_email" }}</span>
+      </button>
+      {{ with $about.contactBtnLabel }}
+      <a href="{{ partial "href.html" ($about.contactBtnUrl | default "/contact/") }}" class="btn btn-teal">{{ . }}</a>
+      {{ end }}
+    </div>
+  </section>
+</div>
+{{ end }}

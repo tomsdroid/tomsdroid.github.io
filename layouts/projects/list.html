@@ -1,0 +1,96 @@
+{{ define "main" }}
+{{ $projCfg := site.Params.projects | default dict }}
+{{ $ad := site.Params.ad | default dict }}
+{{ $adBanner := $ad.projectsBanner | default ($ad.banner | default dict) }}
+{{ $adFallback := site.Params.adFallbackLabel | default "AD" }}
+{{ $sponsorImg := $adBanner.sponsorImage | default site.Params.sponsorImage }}
+{{ $pages := .RegularPagesRecursive.ByDate.Reverse }}
+{{ $categories := dict }}
+{{ range $pages }}
+  {{ $cat := partial "category-info.html" . }}
+  {{ $categories = merge $categories (dict $cat.slug $cat.label) }}
+{{ end }}
+
+<div class="page-container">
+  <section class="page-header-row">
+    <div class="page-header-info">
+      <span class="pill-badge">{{ $projCfg.badge | default (i18n "projects_badge" (dict "Author" site.Params.author)) }}</span>
+      <h1 class="page-title">{{ .Title | default ($projCfg.title | default (i18n "projects_title")) }}</h1>
+      <p class="page-desc">{{ .Description | default ($projCfg.description | default (i18n "projects_desc")) }}</p>
+    </div>
+
+    <div class="toolbar" data-filter-scope="projects">
+      <label class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+        </svg>
+        <input type="search" data-search-input placeholder="{{ $projCfg.searchPlaceholder | default (i18n "projects_search_placeholder") }}" aria-label="{{ i18n "projects_search_aria" }}" />
+      </label>
+
+      <div class="filter-group" role="group" aria-label="{{ i18n "projects_filter_aria" }}">
+        <button type="button" class="filter-btn is-active" data-filter="all">{{ i18n "filter_all" }}</button>
+        {{ range $slug, $label := $categories }}
+          <button type="button" class="filter-btn" data-filter="{{ $slug }}">{{ $label }}</button>
+        {{ end }}
+      </div>
+    </div>
+  </section>
+
+  {{ if $adBanner.desc }}
+  <section class="ad-banner" aria-label="{{ i18n "ad_aria" }}">
+    <div class="ad-banner-left">
+      <div class="ad-banner-thumb avatar-photo" data-fallback="{{ $adFallback }}">
+        {{ if $sponsorImg }}
+          <img src="{{ strings.TrimPrefix "/" $sponsorImg | relURL }}" alt="{{ i18n "sponsor_alt" }}" data-fallback-img />
+        {{ else }}
+          <span class="ad-fallback-label" aria-hidden="true">{{ $adFallback }}</span>
+        {{ end }}
+      </div>
+      <div class="ad-banner-content">
+        <span class="pill-badge">{{ $adBanner.badge }}</span>
+        <p class="ad-banner-desc">{{ $adBanner.desc }}</p>
+      </div>
+    </div>
+    {{ with $adBanner.ctaLabel }}
+      <a href="{{ partial "href.html" ($adBanner.ctaUrl | default "/contact/") }}" class="btn btn-blue btn-sm">{{ . }}</a>
+    {{ else }}
+      <span class="ad-meta">{{ $adBanner.meta }}</span>
+    {{ end }}
+  </section>
+  {{ end }}
+
+  <section class="catalog-grid" aria-label="{{ i18n "projects_list_aria" }}">
+    {{ range $idx, $project := $pages }}
+      {{ $cat := partial "category-info.html" $project }}
+      {{ $excerpt := $project.Params.excerpt | default ($project.Summary | plainify | truncate 135) }}
+      {{ $techSummary := "" }}
+      {{ with $project.Params.tech }}
+        {{ $techSummary = delimit (first 3 .) " · " }}
+      {{ end }}
+      <article class="card catalog-card" data-filter-item="projects" data-category="{{ $cat.slug }}">
+        <div class="catalog-media" aria-hidden="true">
+          {{ partial "thumbnail-media.html" (dict "page" $project "uid" (printf "proj-%d" $idx)) }}
+        </div>
+        <div class="catalog-body">
+          <div class="catalog-meta-row">
+            <span class="catalog-cat">{{ $cat.label }}</span>
+            {{ with $project.Params.status }}
+              <span class="catalog-status">{{ . }}</span>
+            {{ end }}
+          </div>
+          <h2 class="catalog-title">{{ $project.Title }}</h2>
+          <p class="catalog-desc">{{ $excerpt }}</p>
+          <div class="catalog-footer">
+            <span class="catalog-tech">{{ $techSummary }}</span>
+            <a href="{{ $project.RelPermalink }}" class="btn btn-teal btn-sm">{{ i18n "projects_open_detail" }}</a>
+          </div>
+        </div>
+      </article>
+    {{ end }}
+
+    <div class="empty-state{{ if gt (len $pages) 0 }} is-hidden{{ end }}" data-empty-state="projects">
+      {{ $projCfg.emptyState | default (i18n "projects_empty") }}
+    </div>
+  </section>
+</div>
+{{ end }}

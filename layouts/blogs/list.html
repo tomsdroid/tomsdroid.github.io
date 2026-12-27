@@ -1,0 +1,124 @@
+{{ define "main" }}
+{{ $blogCfg := site.Params.blog | default dict }}
+{{ $ad := site.Params.ad | default dict }}
+{{ $adBanner := $ad.blogBanner | default ($ad.banner | default dict) }}
+{{ $adFallback := site.Params.adFallbackLabel | default "AD" }}
+{{ $sponsorImg := $adBanner.sponsorImage | default site.Params.sponsorImage }}
+{{ $initials := site.Params.initials | default "TA" }}
+{{ $profileSrc := strings.TrimPrefix "/" (site.Params.profileImage | default "/assets/images/profile.jpg") | relURL }}
+{{ $pages := .RegularPagesRecursive.ByDate.Reverse }}
+{{ $categories := dict }}
+{{ range $pages }}
+  {{ $cat := partial "category-info.html" . }}
+  {{ $categories = merge $categories (dict $cat.slug $cat.label) }}
+{{ end }}
+
+{{ $featured := false }}
+{{ if gt (len $pages) 0 }}
+  {{ $featuredList := where $pages "Params.featured" true }}
+  {{ if gt (len $featuredList) 0 }}
+    {{ $featured = index $featuredList 0 }}
+  {{ else }}
+    {{ $featured = index $pages 0 }}
+  {{ end }}
+{{ end }}
+
+<div class="page-container">
+  <section class="page-header-row">
+    <div class="page-header-info">
+      <span class="eyebrow-text">{{ $blogCfg.eyebrow | default (i18n "blog_eyebrow") }}</span>
+      <h1 class="page-title">{{ .Title | default ($blogCfg.title | default (i18n "blog_title")) }}</h1>
+      <p class="page-desc">{{ .Description | default ($blogCfg.description | default (i18n "blog_desc")) }}</p>
+    </div>
+
+    <div class="toolbar" data-filter-scope="blog">
+      <label class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+        </svg>
+        <input type="search" data-search-input placeholder="{{ $blogCfg.searchPlaceholder | default (i18n "blog_search_placeholder") }}" aria-label="{{ i18n "blog_search_aria" }}" />
+      </label>
+
+      <div class="filter-group" role="group" aria-label="{{ i18n "blog_filter_aria" }}">
+        <button type="button" class="filter-btn is-active" data-filter="all">{{ i18n "filter_all" }}</button>
+        {{ range $slug, $label := $categories }}
+          <button type="button" class="filter-btn" data-filter="{{ $slug }}">{{ $label }}</button>
+        {{ end }}
+      </div>
+    </div>
+  </section>
+
+  {{ if $featured }}
+    {{ $fCat := partial "category-info.html" $featured }}
+    {{ $fDate := partial "date-id.html" $featured.Date }}
+    {{ $fExcerpt := $featured.Params.excerpt | default ($featured.Summary | plainify | truncate 180) }}
+    <article class="card featured-post" data-filter-item="blog" data-category="{{ $fCat.slug }}">
+      <div class="featured-media" aria-hidden="true">
+        {{ partial "thumbnail-media.html" (dict "page" $featured "uid" "blog-feat") }}
+      </div>
+      <div class="featured-body">
+        <div class="featured-meta">
+          <span class="pill-badge">{{ $blogCfg.featuredBadge | default (i18n "blog_featured_badge") }} &middot; {{ $fCat.label }}</span>
+          <span class="read-time">{{ $featured.ReadingTime }} {{ i18n "read_time_suffix" }}</span>
+        </div>
+        <h2 class="featured-title">{{ $featured.Title }}</h2>
+        <p class="featured-excerpt">{{ $fExcerpt }}</p>
+        <div class="featured-footer">
+          <div class="author-row">
+            <div class="avatar avatar-sm avatar-photo" data-fallback="{{ $initials }}">
+              <img src="{{ $profileSrc }}" alt="{{ site.Params.author }}" data-fallback-img />
+            </div>
+            <div>
+              <div class="author-name">{{ site.Params.author }}</div>
+              <div class="author-role">{{ $fDate }}</div>
+            </div>
+          </div>
+          <a href="{{ $featured.RelPermalink }}" class="btn btn-teal btn-sm">{{ i18n "blog_read_article" }}</a>
+        </div>
+      </div>
+    </article>
+  {{ end }}
+
+  {{ if $adBanner.desc }}
+  <section class="ad-banner" aria-label="{{ i18n "ad_aria" }}">
+    <div class="ad-banner-left">
+      <div class="ad-banner-thumb avatar-photo" data-fallback="{{ $adFallback }}">
+        {{ if $sponsorImg }}
+          <img src="{{ strings.TrimPrefix "/" $sponsorImg | relURL }}" alt="{{ i18n "sponsor_alt" }}" data-fallback-img />
+        {{ else }}
+          <span class="ad-fallback-label" aria-hidden="true">{{ $adFallback }}</span>
+        {{ end }}
+      </div>
+      <div class="ad-banner-content">
+        <span class="ad-banner-title">{{ $adBanner.badge }}</span>
+        <p class="ad-banner-desc">{{ $adBanner.desc }}</p>
+      </div>
+    </div>
+    <span class="ad-meta">{{ $adBanner.meta }}</span>
+  </section>
+  {{ end }}
+
+  <section class="blog-grid" aria-label="{{ i18n "blog_list_aria" }}">
+    {{ range $pages }}
+      {{ if or (not $featured) (ne .RelPermalink $featured.RelPermalink) }}
+        {{ $cat := partial "category-info.html" . }}
+        {{ $dateStr := partial "date-id.html" .Date }}
+        {{ $excerpt := .Params.excerpt | default (.Summary | plainify | truncate 140) }}
+        <article class="card blog-card" data-filter-item="blog" data-category="{{ $cat.slug }}">
+          <div class="blog-card-meta">
+            <span class="blog-card-cat">{{ $cat.label }}</span>
+            <span class="blog-card-date">{{ $dateStr }}</span>
+          </div>
+          <h3 class="blog-card-title">{{ .Title }}</h3>
+          <p class="blog-card-desc">{{ $excerpt }}</p>
+          <a href="{{ .RelPermalink }}" class="blog-read-more">{{ i18n "blog_read_more" }} <span aria-hidden="true">&rarr;</span></a>
+        </article>
+      {{ end }}
+    {{ end }}
+
+    <div class="empty-state{{ if gt (len $pages) 0 }} is-hidden{{ end }}" data-empty-state="blog">
+      {{ $blogCfg.emptyState | default (i18n "blog_empty") }}
+    </div>
+  </section>
+</div>
+{{ end }}

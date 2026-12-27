@@ -1,0 +1,3 @@
+{{ $monthKey := printf "month_%s" (.Format "01") }}
+{{ $m := i18n $monthKey | default (.Format "Jan") }}
+{{ printf "%s %s %s" (.Format "02") $m (.Format "2006") }}

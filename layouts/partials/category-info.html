@@ -1,0 +1,22 @@
+{{- $slug := "umum" -}}
+{{- $raw := "" -}}
+{{- if .File -}}
+  {{- $dir := replace .File.Dir `\` "/" -}}
+  {{- $prefix := printf "%s/" .Section -}}
+  {{- $rel := strings.TrimPrefix $prefix $dir -}}
+  {{- $rel = strings.Trim $rel "/" -}}
+  {{- if $rel -}}
+    {{- $parts := split $rel "/" -}}
+    {{- if not (and (eq .File.LogicalName "index.md") (eq (len $parts) 1)) -}}
+      {{- $raw = index $parts 0 -}}
+      {{- $slug = $raw | urlize -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $labels := site.Params.categoryLabels | default dict -}}
+{{- $label := index $labels $slug -}}
+{{- if not $label -}}
+  {{- $source := cond (ne $raw "") $raw $slug -}}
+  {{- $label = replaceRE "[-_]+" " " $source | strings.TrimSpace | title -}}
+{{- end -}}
+{{- return (dict "slug" $slug "label" $label) -}}

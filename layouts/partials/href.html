@@ -1,0 +1,5 @@
+{{ $url := . | default "/" }}
+{{ if or (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "#") }}
+  {{ return $url }}
+{{ end }}
+{{ return (strings.TrimPrefix "/" $url | relLangURL) }}

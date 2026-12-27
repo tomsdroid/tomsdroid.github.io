@@ -1,0 +1,41 @@
+# Hugo
+public/
+resources/_gen/
+.hugo_build.lock
+
+# Auto-generated translations
+*.en.md
+data/en/testimonials.yaml
+.translation-cache.json
+
+# Python (scripts/)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Secrets and API clients
+.env
+.env.*
+!.env.example
+*.bru
+secrets/
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Logs
+*.log
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

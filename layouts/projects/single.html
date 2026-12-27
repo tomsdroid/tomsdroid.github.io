@@ -1,0 +1,94 @@
+{{ define "main" }}
+{{ $cat := partial "category-info.html" . }}
+{{ $year := .Params.year | default (.Date.Format "2006") }}
+{{ $excerpt := .Params.excerpt | default (.Summary | plainify | truncate 180) }}
+{{ $ad := site.Params.ad | default dict }}
+{{ $sideAd := $ad.projectsSidebar | default ($ad.detailSidebar | default dict) }}
+{{ $initials := site.Params.initials | default "TA" }}
+{{ $profileSrc := strings.TrimPrefix "/" (site.Params.profileImage | default "/assets/images/profile.jpg") | relURL }}
+
+<div class="page-container">
+  <div class="detail-topbar">
+    <a href="{{ partial "href.html" "/projects/" }}" class="back-link">
+      <span aria-hidden="true">&larr;</span> {{ i18n "projects_back" }}
+    </a>
+    <span class="meta-note">{{ $cat.label }}{{ with .Params.status }} &middot; {{ . }}{{ end }} &middot; {{ $year }}</span>
+  </div>
+
+  <section class="card project-detail-hero">
+    <div class="project-detail-info">
+      <div class="about-intro">
+        <div class="project-detail-meta">
+          <span class="pill-badge">{{ $cat.label }}</span>
+          <span class="meta-note">{{ with .Params.status }}{{ . }} &middot; {{ end }}{{ $year }}</span>
+        </div>
+        <h1 class="project-detail-title">{{ .Title }}</h1>
+        <p class="project-detail-desc">{{ $excerpt }}</p>
+      </div>
+
+      {{ if or .Params.repo .Params.demo }}
+        <div class="hero-actions project-detail-actions">
+          {{ with .Params.repo }}
+            <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" />
+              </svg>
+              {{ i18n "projects_repo" }}
+            </a>
+          {{ end }}
+          {{ with .Params.demo }}
+            <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="btn btn-teal">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5" />
+                <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z" />
+              </svg>
+              {{ i18n "projects_demo" }}
+            </a>
+          {{ end }}
+        </div>
+      {{ end }}
+    </div>
+
+    <div class="project-detail-media" aria-hidden="true">
+      {{ partial "thumbnail-media.html" (dict "page" . "uid" (printf "pd-%s" (.Slug | default .Title | urlize)) "loading" "eager") }}
+    </div>
+  </section>
+
+  <section class="project-detail-grid">
+    <article class="card detail-content-card">
+      <div class="article-body">
+        {{ .Content }}
+      </div>
+    </article>
+
+    <aside class="detail-sidebar">
+      <div class="card side-info-card">
+        <h2 class="detail-subheading">{{ i18n "projects_tech_role" }}</h2>
+        {{ with .Params.tech }}
+          <div class="chip-list">
+            {{ range . }}
+              <span class="chip">{{ . }}</span>
+            {{ end }}
+          </div>
+        {{ end }}
+        <div class="side-divider author-row">
+          <div class="avatar avatar-sm avatar-photo" data-fallback="{{ $initials }}">
+            <img src="{{ $profileSrc }}" alt="{{ site.Params.author }}" data-fallback-img />
+          </div>
+          <div>
+            <div class="author-name">{{ site.Params.author }}</div>
+            <div class="author-role">{{ .Params.role | default site.Params.role }}</div>
+          </div>
+        </div>
+      </div>
+
+      {{ if $sideAd.desc }}
+      <div class="card side-ad-card">
+        <span class="ad-meta">{{ $sideAd.meta }}</span>
+        <p class="side-card-desc">{{ $sideAd.desc }}</p>
+      </div>
+      {{ end }}
+    </aside>
+  </section>
+</div>
+{{ end }}

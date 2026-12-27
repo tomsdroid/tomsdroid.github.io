@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{ $nf := site.Params.notFound | default dict }}
+<div class="page-container">
+  <div class="card not-found-card">
+    <span class="not-found-code">{{ $nf.code | default "404" }}</span>
+    <h1 class="section-title">{{ $nf.title | default (i18n "not_found_title") }}</h1>
+    <p class="page-desc">{{ $nf.description | default (i18n "not_found_desc") }}</p>
+    <div class="hero-actions">
+      <a href="{{ partial "href.html" ($nf.primaryUrl | default "/") }}" class="btn btn-teal">{{ $nf.primaryLabel | default (i18n "projects_back") }}</a>
+      <a href="{{ partial "href.html" ($nf.secondaryUrl | default "/projects/") }}" class="btn btn-outline">{{ $nf.secondaryLabel | default (i18n "projects_home_link") }}</a>
+    </div>
+  </div>
+</div>
+{{ end }}

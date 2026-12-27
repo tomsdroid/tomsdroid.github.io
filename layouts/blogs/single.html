@@ -1,0 +1,112 @@
+{{ define "main" }}
+{{ $cat := partial "category-info.html" . }}
+{{ $dateStr := partial "date-id.html" .Date }}
+{{ $relatedLimit := site.Params.relatedPostsCount | default 3 }}
+{{ $related := where (where site.RegularPages "Section" "blogs") "RelPermalink" "ne" .RelPermalink }}
+{{ $related = first $relatedLimit $related.ByDate.Reverse }}
+{{ $ad := site.Params.ad | default dict }}
+{{ $inArticleAd := $ad.inArticle | default dict }}
+{{ $sideAd := $ad.blogSidebar | default ($ad.detailSidebar | default dict) }}
+{{ $initials := site.Params.initials | default "TA" }}
+{{ $profileSrc := strings.TrimPrefix "/" (site.Params.profileImage | default "/assets/images/profile.jpg") | relURL }}
+
+<div class="page-container">
+  <div class="detail-topbar">
+    <a href="{{ partial "href.html" "/blog/" }}" class="back-link">
+      <span aria-hidden="true">&larr;</span> {{ i18n "blog_back" }}
+    </a>
+    <span class="meta-note">{{ $cat.label }} &middot; {{ $dateStr }}</span>
+  </div>
+
+  <section class="project-detail-grid blog-detail-grid">
+    <article class="card detail-content-card blog-detail-article">
+      <div class="article-header">
+        <span class="pill-badge">{{ $cat.label }}</span>
+        <h1 class="article-title">{{ .Title }}</h1>
+
+        <div class="article-meta-bar">
+          <div class="author-row">
+            <div class="avatar avatar-sm avatar-photo" data-fallback="{{ $initials }}">
+              <img src="{{ $profileSrc }}" alt="{{ site.Params.author }}" data-fallback-img />
+            </div>
+            <div>
+              <div class="author-name">{{ site.Params.author }}</div>
+              <div class="author-role">{{ site.Params.role }} &middot; {{ .ReadingTime }} {{ i18n "read_time_suffix" }}</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-outline btn-sm" data-share-article>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5m-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3" />
+            </svg>
+            <span data-share-label>{{ i18n "share" }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="article-hero-media" aria-hidden="true">
+        {{ partial "thumbnail-media.html" (dict "page" . "uid" (printf "bd-%s" (.Slug | default .Title | urlize)) "loading" "eager") }}
+      </div>
+
+      <div class="article-body">
+        {{ .Content }}
+
+        {{ if $inArticleAd.desc }}
+        <div class="ad-banner">
+          <div class="ad-banner-content">
+            <span class="ad-banner-title">{{ $inArticleAd.title }}</span>
+            <p class="ad-banner-desc">{{ $inArticleAd.desc }}</p>
+          </div>
+          <span class="ad-meta">{{ $inArticleAd.meta }}</span>
+        </div>
+        {{ end }}
+      </div>
+    </article>
+
+    <aside class="detail-sidebar">
+      <div class="card side-info-card">
+        <h2 class="detail-subheading">{{ i18n "blog_summary_heading" }}</h2>
+        <div class="article-side-meta">
+          <div class="article-side-row">
+            <span>{{ i18n "blog_summary_category" }}</span>
+            <strong>{{ $cat.label }}</strong>
+          </div>
+          <div class="article-side-row">
+            <span>{{ i18n "blog_summary_date" }}</span>
+            <strong>{{ $dateStr }}</strong>
+          </div>
+          <div class="article-side-row">
+            <span>{{ i18n "blog_summary_duration" }}</span>
+            <strong>{{ .ReadingTime }} {{ i18n "read_time_suffix" }}</strong>
+          </div>
+        </div>
+      </div>
+
+      {{ if gt (len $related) 0 }}
+        <div class="card side-info-card">
+          <h2 class="detail-subheading">{{ i18n "blog_related_heading" }}</h2>
+          <ul class="related-posts-list">
+            {{ range $related }}
+              {{ $rCat := partial "category-info.html" . }}
+              {{ $rDate := partial "date-id.html" .Date }}
+              <li>
+                <a href="{{ .RelPermalink }}" class="related-post-link">
+                  <span class="related-post-title">{{ .Title }}</span>
+                  <span class="related-post-meta">{{ $rCat.label }} &middot; {{ $rDate }}</span>
+                </a>
+              </li>
+            {{ end }}
+          </ul>
+        </div>
+      {{ end }}
+
+      {{ if $sideAd.desc }}
+      <div class="card side-ad-card">
+        <span class="ad-meta">{{ $sideAd.meta }}</span>
+        <p class="side-card-desc">{{ $sideAd.desc }}</p>
+      </div>
+      {{ end }}
+    </aside>
+  </section>
+</div>
+{{ end }}

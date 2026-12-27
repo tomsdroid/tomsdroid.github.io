@@ -1,0 +1,11 @@
+{{- $page := .page -}}
+{{- $uid := .uid | default "thumb" -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- $thumb := partial "extract-thumb.html" $page -}}
+{{- if $thumb -}}
+  <img src="{{ $thumb }}" alt="{{ $page.Title }}" loading="{{ $loading }}" />
+{{- else -}}
+  {{- $cat := partial "category-info.html" $page -}}
+  {{- $kind := $page.Params.thumb | default $cat.slug -}}
+  {{- partial "artwork-svg.html" (dict "kind" $kind "uid" $uid) -}}
+{{- end -}}

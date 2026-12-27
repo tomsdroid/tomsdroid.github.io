@@ -1,0 +1,218 @@
+{{ define "main" }}
+{{ $hero := site.Params.hero | default dict }}
+{{ $community := site.Params.community | default dict }}
+{{ $ad := site.Params.ad | default dict }}
+{{ $adSidebar := $ad.sidebar | default dict }}
+{{ $projCfg := site.Params.projects | default dict }}
+{{ $testiCfg := site.Params.testimonials | default dict }}
+{{ $initials := site.Params.initials | default "TA" }}
+{{ $adFallback := site.Params.adFallbackLabel | default "AD" }}
+{{ $sponsorImg := $adSidebar.sponsorImage | default site.Params.sponsorImage }}
+{{ $profileSrc := strings.TrimPrefix "/" (site.Params.profileImage | default "/assets/images/profile.jpg") | relURL }}
+
+{{ $projLimit := site.Params.featuredProjectsCount | default 2 }}
+{{ $allProjects := (where site.RegularPages "Section" "projects").ByDate.Reverse }}
+{{ $featured := where $allProjects "Params.featured" true }}
+{{ if not $featured }}
+  {{ $featured = first $projLimit $allProjects }}
+{{ else }}
+  {{ $featured = first $projLimit $featured }}
+{{ end }}
+
+<div class="page-container">
+  <section class="hero-grid" aria-label="{{ i18n "hero_aria" }}">
+    <div class="card hero-card">
+      <div class="hero-top">
+        {{ with $hero.status }}
+        <div class="status-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          {{ . }}
+        </div>
+        {{ end }}
+
+        <div class="hero-tabs" role="tablist" aria-label="{{ i18n "hero_tabs_aria" }}">
+          <button type="button" role="tab" class="tab-btn is-active" id="tab-overview" aria-selected="true" aria-controls="panel-overview">{{ i18n "hero_tab_overview" }}</button>
+          <button type="button" role="tab" class="tab-btn" id="tab-stack" aria-selected="false" aria-controls="panel-stack">{{ i18n "hero_tab_stack" }}</button>
+          <button type="button" role="tab" class="tab-btn" id="tab-experience" aria-selected="false" aria-controls="panel-experience">{{ i18n "hero_tab_experience" }}</button>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <div class="hero-content">
+          <div class="tab-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+            <h1 class="hero-title">{{ $hero.title | default site.Title }}</h1>
+            <p class="hero-desc">{{ $hero.description | default site.Params.description | markdownify }}</p>
+            <div class="hero-actions">
+              {{ with $hero.primaryCtaLabel }}
+              <a href="{{ partial "href.html" ($hero.primaryCtaUrl | default "/projects/") }}" class="btn btn-teal">{{ . }} <span aria-hidden="true">&rarr;</span></a>
+              {{ end }}
+              <button type="button" class="btn btn-outline" data-copy-email="{{ site.Params.email }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span data-copy-label>{{ $hero.secondaryCtaLabel | default (i18n "copy_email") }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-stack" role="tabpanel" aria-labelledby="tab-stack" hidden>
+            <h2 class="tab-heading">{{ $hero.stackHeading | default (i18n "hero_tab_stack") }}</h2>
+            {{ range $hero.techStack }}
+            <div class="stack-group">
+              <span class="stack-label">{{ .label }}</span>
+              <div class="chip-list">
+                {{ range .items }}
+                <span class="chip">{{ . }}</span>
+                {{ end }}
+              </div>
+            </div>
+            {{ end }}
+          </div>
+
+          <div class="tab-panel" id="panel-experience" role="tabpanel" aria-labelledby="tab-experience" hidden>
+            <h2 class="tab-heading">{{ $hero.experienceHeading | default (i18n "hero_tab_experience") }}</h2>
+            <ul class="exp-list">
+              {{ range $hero.experience }}
+              <li class="exp-item">
+                <span class="exp-title">{{ .title }}</span>
+                <span class="exp-meta">{{ .meta }}</span>
+                <p class="exp-desc">{{ .desc }}</p>
+              </li>
+              {{ end }}
+            </ul>
+          </div>
+        </div>
+
+        <div class="hero-photo hero-photo-decorated">
+          <span class="hero-photo-dots" aria-hidden="true"></span>
+          <span class="hero-photo-frame" aria-hidden="true"></span>
+
+          <div class="hero-photo-media" data-fallback="{{ $initials }}">
+            <img src="{{ $profileSrc }}" alt="{{ i18n "profile_photo_alt" (dict "Author" site.Params.author) }}" data-fallback-img />
+          </div>
+
+          {{ with (site.Params.photoLocation | default site.Params.location) }}
+          <div class="photo-chip photo-chip-top" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span>{{ . }}</span>
+          </div>
+          {{ end }}
+
+          {{ with site.Params.photoStack }}
+          <div class="photo-chip photo-chip-bottom" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span>{{ . }}</span>
+          </div>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero-sidebar">
+      {{ if $community.title }}
+      <div class="card community-card">
+        <div class="card-top-row">
+          <span class="pill-badge">{{ $community.badge }}</span>
+          <span class="community-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" />
+            </svg>
+          </span>
+        </div>
+        <h2 class="side-card-title">{{ $community.title }}</h2>
+        <p class="side-card-desc">{{ $community.desc }}</p>
+        {{ with $community.ctaLabel }}
+        <a href="{{ partial "href.html" ($community.ctaUrl | default "/blog/") }}" class="btn btn-teal btn-block">{{ . }} <span aria-hidden="true">&rarr;</span></a>
+        {{ end }}
+      </div>
+      {{ end }}
+
+      {{ if $adSidebar.title }}
+      <div class="card ad-card">
+        <div class="card-top-row">
+          <span class="pill-badge pill-badge-muted">{{ $adSidebar.badge }}</span>
+          <span class="ad-meta">{{ $adSidebar.meta }}</span>
+        </div>
+        <div class="ad-body">
+          <div class="ad-text">
+            <h3 class="ad-title">{{ $adSidebar.title }}</h3>
+            <p class="side-card-desc">{{ $adSidebar.desc }}</p>
+          </div>
+          <div class="ad-thumb" data-fallback="{{ $adFallback }}">
+            {{ if $sponsorImg }}
+              <img src="{{ strings.TrimPrefix "/" $sponsorImg | relURL }}" alt="{{ i18n "sponsor_alt" }}" data-fallback-img />
+            {{ else }}
+              <span class="ad-fallback-label" aria-hidden="true">{{ $adFallback }}</span>
+            {{ end }}
+          </div>
+        </div>
+        {{ with $adSidebar.ctaLabel }}
+        <a href="{{ partial "href.html" ($adSidebar.ctaUrl | default "/contact/") }}" class="btn btn-blue btn-block">{{ . }}</a>
+        {{ end }}
+      </div>
+      {{ end }}
+    </aside>
+  </section>
+
+  {{ if $featured }}
+  <section class="page-section" id="proyek">
+    <div class="section-header">
+      <h2 class="section-title">{{ $projCfg.homeTitle | default (i18n "projects_home_title") }}</h2>
+      <a href="{{ partial "href.html" "/projects/" }}" class="section-link link-blue">{{ $projCfg.homeLinkLabel | default (i18n "projects_home_link") }} <span aria-hidden="true">&rarr;</span></a>
+    </div>
+
+    <div class="projects-grid">
+      {{ range $idx, $project := $featured }}
+        {{ $cat := partial "category-info.html" $project }}
+        {{ $excerpt := $project.Params.excerpt | default ($project.Summary | plainify | truncate 135) }}
+        <article class="card project-card">
+          <div class="project-thumb" aria-hidden="true">
+            {{ partial "thumbnail-media.html" (dict "page" $project "uid" (printf "home-%d" $idx)) }}
+          </div>
+          <div class="project-info">
+            <span class="project-category">{{ $cat.label }}</span>
+            <h3 class="project-title">{{ $project.Title }}</h3>
+            <p class="project-desc">{{ $excerpt }}</p>
+            <a href="{{ $project.RelPermalink }}" class="project-link">{{ i18n "projects_case_study" }}</a>
+          </div>
+        </article>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  {{ $rawTestimonials := hugo.Data.testimonials }}
+  {{ with index hugo.Data site.Language.Lang }}
+    {{ with .testimonials }}
+      {{ $rawTestimonials = . }}
+    {{ end }}
+  {{ end }}
+  {{ with $rawTestimonials }}
+    {{ $testiLimit := site.Params.featuredTestimonialsCount | default 2 }}
+    {{ $items := where . "featured" true }}
+    {{ if not $items }}
+      {{ $items = . }}
+    {{ end }}
+    {{ $items = first $testiLimit $items }}
+    <section class="page-section" id="testimoni">
+      <div class="section-header">
+        <h2 class="section-title">{{ $testiCfg.homeTitle | default (i18n "testimonials_home_title") }}</h2>
+        <a href="{{ partial "href.html" "/about/" }}" class="section-link link-teal">{{ $testiCfg.homeLinkLabel | default (i18n "testimonials_home_link") }} <span aria-hidden="true">&rarr;</span></a>
+      </div>
+
+      <div class="testimonials-grid" data-testimonials-list="home" data-limit="{{ $testiLimit }}">
+        {{ range $idx, $item := $items }}
+          {{ partial "testimonial-card.html" (dict "item" $item "index" $idx) }}
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
+</div>
+{{ end }}

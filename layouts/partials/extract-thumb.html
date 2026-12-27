@@ -1,0 +1,28 @@
+{{ $url := "" }}
+{{ with .Params.thumbnail }}
+  {{ $url = . }}
+{{ else }}
+  {{ with .Params.cover }}
+    {{ $url = . }}
+  {{ end }}
+{{ end }}
+{{ if not $url }}
+  {{ $matches := findRESubmatch `<img[^>]+src=["']([^"']+)["']` .Content 1 }}
+  {{ if gt (len $matches) 0 }}
+    {{ $first := index $matches 0 }}
+    {{ if gt (len $first) 1 }}
+      {{ $url = index $first 1 }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ if $url }}
+  {{ $isAbsolute := or (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "/") (hasPrefix $url "data:") }}
+  {{ if not $isAbsolute }}
+    {{ with .Resources.GetMatch $url }}
+      {{ $url = .RelPermalink }}
+    {{ else }}
+      {{ $url = printf "%s%s" .RelPermalink $url }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $url }}
