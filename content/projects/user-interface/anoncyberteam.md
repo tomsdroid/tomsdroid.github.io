@@ -16,7 +16,7 @@ figma: "https://www.figma.com/design/LIIyeKVvY5FQFDpuAS7H7S/SuperApp-ACT?m=auto&
 dribbble: "https://dribbble.com/shots/27994277-ANON-CYBER-TEAM-Cybersecurity-Community-Platform"
 demo: "https://anoncyberteam.or.id"
 thumbnail: "/assets/images/projects/act-ui-cover.webp"
-draft: true
+draft: false
 ---
 
 **ANON CYBER TEAM** adalah platform komunitas keamanan siber di Indonesia yang membutuhkan wajah digital terstruktur untuk menjembatani informasi kegiatan, karya anggota, dan interaksi internal komunitas. Proyek ini merancang pengalaman antarmuka website secara menyeluruh—mulai dari halaman publik hingga area anggota—dengan pendekatan visual modern yang bersih dan mudah dijelajahi.
