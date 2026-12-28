@@ -34,7 +34,7 @@ projects_empty: "Tidak ada proyek yang sesuai dengan kata kunci atau kategori te
 projects_back: "Kembali ke Daftar Proyek"
 projects_repo: "Repo"
 projects_demo: "Live Demo"
-projects_tech_role: "Teknologi & Peran"
+projects_tech_role: "Kata Kunci"
 blog_eyebrow: "Catatan Teknis & Komunitas"
 blog_title: "Blog & Tulisan"
 blog_desc: "Berbagi praktik terbaik seputar Python, arsitektur web, dan kegiatan PalembangPy."

@@ -1,28 +1,44 @@
 {{ $url := "" }}
+
 {{ with .Params.thumbnail }}
-  {{ $url = . }}
-{{ else }}
-  {{ with .Params.cover }}
-    {{ $url = . }}
-  {{ end }}
+  {{ $url = strings.TrimSpace (printf "%s" .) }}
 {{ end }}
+
 {{ if not $url }}
-  {{ $matches := findRESubmatch `<img[^>]+src=["']([^"']+)["']` .Content 1 }}
-  {{ if gt (len $matches) 0 }}
-    {{ $first := index $matches 0 }}
-    {{ if gt (len $first) 1 }}
-      {{ $url = index $first 1 }}
+  {{ with .Params.cover }}
+    {{ $url = strings.TrimSpace (printf "%s" .) }}
+  {{ end }}
+{{ end }}
+
+{{ if not $url }}
+  {{ $matches := findRESubmatch `<img[^>]*\ssrc=["']([^"']+)["']` .Content }}
+  {{ range $matches }}
+    {{ if and (not $url) (gt (len .) 1) }}
+      {{ $candidate := strings.TrimSpace (htmlUnescape (index . 1)) }}
+      {{ if and $candidate (not (hasPrefix $candidate "data:")) }}
+        {{ $url = $candidate }}
+      {{ end }}
     {{ end }}
   {{ end }}
 {{ end }}
+
 {{ if $url }}
-  {{ $isAbsolute := or (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "/") (hasPrefix $url "data:") }}
-  {{ if not $isAbsolute }}
-    {{ with .Resources.GetMatch $url }}
-      {{ $url = .RelPermalink }}
+  {{ $isExternal := or (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "//") (hasPrefix $url "data:") }}
+  {{ if not $isExternal }}
+    {{ if hasPrefix $url "/" }}
+      {{ $url = strings.TrimPrefix "/" $url | relURL }}
     {{ else }}
-      {{ $url = printf "%s%s" .RelPermalink $url }}
+      {{ $clean := strings.TrimPrefix "./" $url }}
+      {{ $res := .Resources.GetMatch $clean }}
+      {{ if $res }}
+        {{ $url = $res.RelPermalink }}
+      {{ else if fileExists (printf "static/%s" $clean) }}
+        {{ $url = $clean | relURL }}
+      {{ else }}
+        {{ $url = "" }}
+      {{ end }}
     {{ end }}
   {{ end }}
 {{ end }}
+
 {{ return $url }}

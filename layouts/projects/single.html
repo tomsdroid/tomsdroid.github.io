@@ -1,42 +1,145 @@
 {{ define "main" }}
 {{ $cat := partial "category-info.html" . }}
-{{ $year := .Params.year | default (.Date.Format "2006") }}
+{{ $dateStr := "" }}
+{{ if not .Date.IsZero }}
+  {{ $dateStr = partial "date-id.html" .Date }}
+{{ end }}
+{{ $isEn := eq site.Language.Lang "en" }}
 {{ $excerpt := .Params.excerpt | default (.Summary | plainify | truncate 180) }}
 {{ $ad := site.Params.ad | default dict }}
 {{ $sideAd := $ad.projectsSidebar | default ($ad.detailSidebar | default dict) }}
 {{ $initials := site.Params.initials | default "TA" }}
 {{ $profileSrc := strings.TrimPrefix "/" (site.Params.profileImage | default "/assets/images/profile.jpg") | relURL }}
 
-<div class="page-container">
-  <div class="detail-topbar">
-    <a href="{{ partial "href.html" "/projects/" }}" class="back-link">
-      <span aria-hidden="true">&larr;</span> {{ i18n "projects_back" }}
-    </a>
-    <span class="meta-note">{{ $cat.label }}{{ with .Params.status }} &middot; {{ . }}{{ end }} &middot; {{ $year }}</span>
-  </div>
+{{ $repoTypeOverride := lower (strings.TrimSpace (printf "%v" (.Params.repoType | default ""))) }}
+{{ $repoLabelOverride := strings.TrimSpace (printf "%v" (.Params.repoLabel | default "")) }}
 
+{{ $candidates := slice
+  (dict "url" (.Params.repo | default "") "type" $repoTypeOverride "label" $repoLabelOverride)
+  (dict "url" (.Params.source | default "") "type" $repoTypeOverride "label" $repoLabelOverride)
+  (dict "url" (.Params.figma | default "") "type" "figma" "label" "")
+  (dict "url" (.Params.dribbble | default "") "type" "dribbble" "label" "")
+  (dict "url" (.Params.behance | default "") "type" "behance" "label" "")
+}}
+
+{{ $sourceLinks := slice }}
+{{ $seenUrls := slice }}
+
+{{ range $candidates }}
+  {{ $rawUrl := strings.TrimSpace (printf "%v" .url) }}
+  {{ if and $rawUrl (not (in $seenUrls $rawUrl)) }}
+    {{ $seenUrls = $seenUrls | append $rawUrl }}
+    {{ $sourceType := .type }}
+    {{ if not $sourceType }}
+      {{ $parsed := urls.Parse $rawUrl }}
+      {{ $host := lower (strings.TrimPrefix "www." ($parsed.Host | default "")) }}
+      {{ if or (eq $host "github.com") (hasSuffix $host ".github.com") }}
+        {{ $sourceType = "github" }}
+      {{ else if or (eq $host "gitlab.com") (hasSuffix $host ".gitlab.com") }}
+        {{ $sourceType = "gitlab" }}
+      {{ else if or (eq $host "bitbucket.org") (hasSuffix $host ".bitbucket.org") }}
+        {{ $sourceType = "bitbucket" }}
+      {{ else if or (eq $host "codeberg.org") (hasSuffix $host ".codeberg.org") }}
+        {{ $sourceType = "codeberg" }}
+      {{ else if or (eq $host "figma.com") (hasSuffix $host ".figma.com") }}
+        {{ $sourceType = "figma" }}
+      {{ else if or (eq $host "dribbble.com") (hasSuffix $host ".dribbble.com") }}
+        {{ $sourceType = "dribbble" }}
+      {{ else if or (eq $host "behance.net") (hasSuffix $host ".behance.net") }}
+        {{ $sourceType = "behance" }}
+      {{ else }}
+        {{ $sourceType = "link" }}
+      {{ end }}
+    {{ end }}
+
+    {{ $sourceLabel := .label }}
+    {{ if not $sourceLabel }}
+      {{ if eq $sourceType "figma" }}
+        {{ $sourceLabel = "Figma" }}
+      {{ else if eq $sourceType "dribbble" }}
+        {{ $sourceLabel = "Dribbble" }}
+      {{ else if eq $sourceType "behance" }}
+        {{ $sourceLabel = "Behance" }}
+      {{ else if eq $sourceType "gitlab" }}
+        {{ $sourceLabel = "GitLab" }}
+      {{ else if eq $sourceType "bitbucket" }}
+        {{ $sourceLabel = "Bitbucket" }}
+      {{ else if eq $sourceType "codeberg" }}
+        {{ $sourceLabel = "Codeberg" }}
+      {{ else if or (eq $sourceType "github") (eq $sourceType "git") }}
+        {{ $sourceLabel = i18n "projects_repo" | default "Repo" }}
+      {{ else }}
+        {{ $sourceLabel = cond $isEn "View Link" "Lihat Tautan" }}
+      {{ end }}
+    {{ end }}
+
+    {{ $sourceLinks = $sourceLinks | append (dict "url" $rawUrl "type" $sourceType "label" $sourceLabel) }}
+  {{ end }}
+{{ end }}
+
+{{ $demoUrl := strings.TrimSpace (printf "%v" (.Params.demo | default "")) }}
+
+<div class="page-container">
   <section class="card project-detail-hero">
     <div class="project-detail-info">
       <div class="about-intro">
         <div class="project-detail-meta">
           <span class="pill-badge">{{ $cat.label }}</span>
-          <span class="meta-note">{{ with .Params.status }}{{ . }} &middot; {{ end }}{{ $year }}</span>
         </div>
         <h1 class="project-detail-title">{{ .Title }}</h1>
         <p class="project-detail-desc">{{ $excerpt }}</p>
       </div>
 
-      {{ if or .Params.repo .Params.demo }}
+      {{ if or (gt (len $sourceLinks) 0) $demoUrl }}
         <div class="hero-actions project-detail-actions">
-          {{ with .Params.repo }}
-            <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" />
-              </svg>
-              {{ i18n "projects_repo" }}
+          {{ range $sourceLinks }}
+            <a href="{{ .url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              {{ if eq .type "github" }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" />
+                </svg>
+              {{ else if eq .type "gitlab" }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 21 2 13.5l2.5-9.5L8.5 10h7l4-6 2.5 9.5Z" />
+                </svg>
+              {{ else if or (eq .type "bitbucket") (eq .type "codeberg") (eq .type "git") }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="6" x2="6" y1="3" y2="15" />
+                  <circle cx="18" cy="6" r="3" />
+                  <circle cx="6" cy="18" r="3" />
+                  <path d="M18 9a9 9 0 0 1-9 9" />
+                </svg>
+              {{ else if eq .type "figma" }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 3h3v6H9a3 3 0 0 1 0-6z" />
+                  <path d="M12 3h3a3 3 0 0 1 0 6h-3z" />
+                  <path d="M9 9h3v6H9a3 3 0 0 1 0-6z" />
+                  <circle cx="15" cy="12" r="3" />
+                  <path d="M9 15h3v3a3 3 0 1 1-3-3z" />
+                </svg>
+              {{ else if eq .type "dribbble" }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94" />
+                  <path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32" />
+                  <path d="M8.56 2.75c4.37 6 6 9.42 8 17.72" />
+                </svg>
+              {{ else if eq .type "behance" }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="1.5" y="3.5" width="21" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <text x="12" y="15.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor" font-family="system-ui, -apple-system, sans-serif">Bē</text>
+                </svg>
+              {{ else }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 3h6v6" />
+                  <path d="M10 14 21 3" />
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                </svg>
+              {{ end }}
+              {{ .label }}
             </a>
           {{ end }}
-          {{ with .Params.demo }}
+          {{ with $demoUrl }}
             <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="btn btn-teal">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                 <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5" />
@@ -47,6 +150,7 @@
           {{ end }}
         </div>
       {{ end }}
+      <span class="meta-note">{{ $cat.label }}{{ if not .Date.IsZero }} &middot; {{ $dateStr }}{{ end }}</span>
     </div>
 
     <div class="project-detail-media" aria-hidden="true">

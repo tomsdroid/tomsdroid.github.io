@@ -5,6 +5,7 @@
 {{ $initials := site.Params.initials | default "TA" }}
 {{ $aboutImg := site.Params.aboutImage | default (site.Params.profileImage | default "/assets/images/profile.jpg") }}
 {{ $aboutSrc := strings.TrimPrefix "/" $aboutImg | relURL }}
+{{ $isEn := eq site.Language.Lang "en" }}
 
 <div class="page-container">
   <section class="about-hero-grid" aria-label="{{ i18n "about_profile_aria" (dict "Author" site.Params.author) }}">
@@ -31,13 +32,26 @@
 
     <aside class="card about-photo-card">
       <div class="about-photo-frame about-photo-decorated">
-        <span class="hero-photo-frame" aria-hidden="true"></span>
+        <span class="about-accent-stripes" aria-hidden="true"></span>
+        <span class="about-accent-ring" aria-hidden="true"></span>
+        <span class="about-corner about-corner-tl" aria-hidden="true"></span>
+        <span class="about-corner about-corner-br" aria-hidden="true"></span>
+
         <div class="hero-photo-media" data-fallback="{{ $initials }}">
           <img src="{{ $aboutSrc }}" alt="{{ i18n "profile_photo_alt" (dict "Author" site.Params.author) }}" data-fallback-img />
         </div>
+
+        <div class="about-float-badge" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+
         {{ with (site.Params.photoHandle | default site.Params.handle) }}
-        <div class="photo-chip photo-chip-handle" aria-hidden="true">
-          <span>{{ . }}</span>
+        <div class="about-handle-tag" aria-hidden="true">
+          <span class="about-handle-dot"></span>
+          <span class="about-handle-text">{{ . }}</span>
         </div>
         {{ end }}
       </div>
@@ -52,6 +66,16 @@
       </div>
     </aside>
   </section>
+
+  {{ if $adBanner.desc }}
+  <section class="ad-banner" aria-label="{{ i18n "ad_aria" }}">
+    <div class="ad-banner-content">
+      <span class="ad-banner-title">{{ $adBanner.badge }}</span>
+      <p class="ad-banner-desc">{{ $adBanner.desc }}</p>
+    </div>
+    <span class="ad-meta">{{ $adBanner.meta }}</span>
+  </section>
+  {{ end }}
 
   {{ $rawTestimonials := hugo.Data.testimonials }}
   {{ with index hugo.Data site.Language.Lang }}
@@ -78,18 +102,52 @@
   </section>
   {{ end }}
 
-  {{ $hasEndpoint := ne (site.Params.testimonialEndpoint | default "") "" }}
+  {{ $reviewBtnLabel := $about.reviewBtnLabel | default (cond $isEn "Write a Review" "Kirim Ulasan") }}
+  {{ $contactBtnLabel := $about.contactBtnLabel | default (cond $isEn "Send Contact/Collaboration Message" "Kirim Pesan Kontak/Kolaborasi") }}
+  <section class="card contact-card" id="kontak">
+    <div class="contact-info">
+      <h2 class="section-title">{{ $about.contactTitle }}</h2>
+      <p class="section-subtitle">{{ $about.contactSubtitle }}</p>
+    </div>
+    <div class="contact-actions">
+      <button
+        type="button"
+        class="btn btn-outline"
+        id="reviewTrigger"
+        aria-expanded="false"
+        aria-controls="tulis-ulasan"
+      >
+        {{ $reviewBtnLabel }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-teal"
+        id="contactTrigger"
+        aria-expanded="false"
+        aria-controls="form-kontak"
+      >
+        {{ $contactBtnLabel }}
+      </button>
+    </div>
+  </section>
+
+  {{ $hasReviewEndpoint := ne (site.Params.testimonialEndpoint | default "") "" }}
   {{ $maxLen := site.Params.testimonialMaxLength | default 360 }}
-  <section class="page-section" id="tulis-ulasan">
+  <section class="page-section is-hidden about-toggle-panel" id="tulis-ulasan" aria-hidden="true">
     <div class="card review-form-card">
-      <div class="review-form-header">
-        {{ with $about.reviewFormBadge }}
-        <span class="pill-badge">{{ . }}</span>
-        {{ end }}
-        <h2 class="section-title">{{ $about.reviewFormTitle | default (i18n "review_submit") }}</h2>
-        {{ with $about.reviewFormSubtitle }}
-        <p class="section-subtitle">{{ . }}</p>
-        {{ end }}
+      <div class="review-form-header about-panel-header">
+        <div>
+          {{ with $about.reviewFormBadge }}
+          <span class="pill-badge">{{ . }}</span>
+          {{ end }}
+          <h2 class="section-title">{{ $about.reviewFormTitle | default (i18n "review_submit") }}</h2>
+          {{ with $about.reviewFormSubtitle }}
+          <p class="section-subtitle">{{ . }}</p>
+          {{ end }}
+        </div>
+        <button type="button" class="btn btn-outline btn-sm panel-close-btn" data-panel-close="tulis-ulasan" aria-label="{{ cond $isEn "Close review form" "Tutup form ulasan" }}">
+          {{ cond $isEn "Close" "Tutup" }}
+        </button>
       </div>
 
       <form id="testimonialForm" class="review-form" novalidate>
@@ -120,7 +178,7 @@
 
         <div class="review-form-footer">
           <p class="form-note">
-            {{ if $hasEndpoint }}{{ i18n "review_note_remote" }}{{ else }}{{ i18n "review_note_local" }}{{ end }}
+            {{ if $hasReviewEndpoint }}{{ i18n "review_note_remote" }}{{ else }}{{ i18n "review_note_local" }}{{ end }}
           </p>
           <button type="submit" class="btn btn-teal" data-review-submit>{{ i18n "review_submit" }}</button>
         </div>
@@ -130,28 +188,61 @@
     </div>
   </section>
 
-  {{ if $adBanner.desc }}
-  <section class="ad-banner" aria-label="{{ i18n "ad_aria" }}">
-    <div class="ad-banner-content">
-      <span class="ad-banner-title">{{ $adBanner.badge }}</span>
-      <p class="ad-banner-desc">{{ $adBanner.desc }}</p>
-    </div>
-    <span class="ad-meta">{{ $adBanner.meta }}</span>
-  </section>
-  {{ end }}
+  {{ $contactEndpoint := site.Params.contactEndpoint | default "" }}
+  <section class="page-section is-hidden about-toggle-panel" id="form-kontak" aria-hidden="true">
+    <div class="card review-form-card contact-form-card">
+      <div class="review-form-header about-panel-header">
+        <div>
+          <span class="pill-badge">{{ cond $isEn "Direct Message" "Pesan Langsung" }}</span>
+          <h2 class="section-title">{{ cond $isEn "Send a Message" "Kirim Pesan Kontak & Kolaborasi" }}</h2>
+          <p class="section-subtitle">{{ cond $isEn "Share your project brief, API inquiry, community talk, or sponsorship idea." "Tuliskan detail proyek, kebutuhan API, ajakan sesi komunitas, atau penempatan sponsor." }}</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm panel-close-btn" data-panel-close="form-kontak" aria-label="{{ cond $isEn "Close contact form" "Tutup form kontak" }}">
+          {{ cond $isEn "Close" "Tutup" }}
+        </button>
+      </div>
 
-  <section class="card contact-card" id="kontak">
-    <div class="contact-info">
-      <h2 class="section-title">{{ $about.contactTitle }}</h2>
-      <p class="section-subtitle">{{ $about.contactSubtitle }}</p>
-    </div>
-    <div class="contact-actions">
-      <button type="button" class="btn btn-outline" data-copy-email="{{ site.Params.email }}">
-        <span data-copy-label>{{ i18n "copy_email" }}</span>
-      </button>
-      {{ with $about.contactBtnLabel }}
-      <a href="{{ partial "href.html" ($about.contactBtnUrl | default "/contact/") }}" class="btn btn-teal">{{ . }}</a>
-      {{ end }}
+      <form
+        id="aboutContactForm"
+        class="review-form"
+        data-contact-endpoint="{{ $contactEndpoint }}"
+        data-lang="{{ site.Language.Lang }}"
+        data-page="{{ .RelPermalink }}"
+        novalidate
+      >
+        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="review-form-row">
+          <label class="form-field">
+            <span class="form-label">{{ cond $isEn "Name" "Nama" }}</span>
+            <input type="text" name="name" class="form-input" maxlength="80" placeholder="{{ cond $isEn "Your full name" "Nama lengkap" }}" required />
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Email</span>
+            <input type="email" name="email" class="form-input" maxlength="160" placeholder="{{ cond $isEn "name@domain.com" "nama@domain.com" }}" required />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span class="form-label">{{ cond $isEn "Subject (optional)" "Subjek (opsional)" }}</span>
+          <input type="text" name="subject" class="form-input" maxlength="120" placeholder="{{ cond $isEn "Project, API, Community, or Sponsor" "Proyek web, API, PalembangPy, atau Sponsor" }}" />
+        </label>
+
+        <label class="form-field">
+          <span class="form-label">{{ cond $isEn "Message" "Pesan" }}</span>
+          <textarea name="message" class="form-textarea" rows="5" maxlength="1500" placeholder="{{ cond $isEn "Tell me about your goal, timeline, or question..." "Ceritakan kebutuhan, target waktu, atau pertanyaanmu..." }}" required></textarea>
+          <span class="form-counter"><span data-contact-count>0</span>/1500</span>
+        </label>
+
+        <div class="review-form-footer">
+          <button type="submit" class="btn btn-teal" data-contact-submit>
+            {{ cond $isEn "Send Message" "Kirim Pesan" }}
+          </button>
+        </div>
+
+        <p class="form-status is-hidden" data-contact-status role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </div>

@@ -13,11 +13,13 @@ function loadAppConfig() {
 }
 
 /**
- * Initialize theme toggling, navigation, filters, share actions, image fallbacks, testimonials, and chat widget.
+ * Initialize theme toggling, navigation, filters, about panels, contact form,
+ * code copy toolbars, share actions, image fallbacks, testimonials, and chat widget.
  */
 function initApp() {
   const config = loadAppConfig();
   const root = document.documentElement;
+  const isEn = (root.getAttribute("lang") || "id").toLowerCase().startsWith("en");
   const header = document.querySelector(".site-header");
   const themeToggle = document.getElementById("themeToggle");
   const menuToggle = document.getElementById("menuToggle");
@@ -62,12 +64,14 @@ function initApp() {
   function fallbackCopy(text) {
     const textarea = document.createElement("textarea");
     textarea.value = text;
+    textarea.setAttribute("readonly", "");
     textarea.style.position = "fixed";
     textarea.style.opacity = "0";
     document.body.appendChild(textarea);
     textarea.select();
-    document.execCommand("copy");
+    const ok = document.execCommand("copy");
     document.body.removeChild(textarea);
+    if (!ok) throw new Error("copy_failed");
   }
 
   /**
@@ -268,29 +272,381 @@ function initApp() {
     });
   });
 
-  document.querySelectorAll("[data-share-article]").forEach((btn) => {
-    const labelEl = btn.querySelector("[data-share-label]");
-    const defaultLabel = labelEl?.textContent || config.shareLabel || "";
+  /**
+   * Toggle review and contact panels positioned below the About CTA section.
+   */
+  function initAboutPanels() {
+    const panels = {
+      "tulis-ulasan": {
+        panel: document.getElementById("tulis-ulasan"),
+        trigger: document.getElementById("reviewTrigger"),
+      },
+      "form-kontak": {
+        panel: document.getElementById("form-kontak"),
+        trigger: document.getElementById("contactTrigger"),
+      },
+    };
 
-    btn.addEventListener("click", async () => {
-      const shareData = { title: document.title, url: window.location.href };
-      try {
-        if (navigator.share) {
-          await navigator.share(shareData);
-        } else {
-          await copyText(window.location.href);
-          if (labelEl) {
-            labelEl.textContent = config.shareCopied || defaultLabel;
-            setTimeout(() => {
-              labelEl.textContent = defaultLabel;
-            }, 2000);
+    const available = Object.values(panels).filter((item) => item.panel && item.trigger);
+    if (!available.length) return;
+
+    /**
+     * Open one target panel and close the other.
+     * @param {string} targetId
+     * @param {boolean} open
+     * @param {boolean} shouldScroll
+     */
+    function setOpen(targetId, open, shouldScroll = true) {
+      Object.entries(panels).forEach(([id, item]) => {
+        if (!item.panel || !item.trigger) return;
+        const active = open && id === targetId;
+        item.panel.classList.toggle("is-hidden", !active);
+        item.panel.setAttribute("aria-hidden", String(!active));
+        item.trigger.setAttribute("aria-expanded", String(active));
+
+        if (active && shouldScroll) {
+          item.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          const firstInput = item.panel.querySelector("input:not(.hp-field), textarea");
+          if (firstInput) {
+            window.setTimeout(() => firstInput.focus({ preventScroll: true }), 180);
           }
         }
-      } catch {
+      });
+    }
+
+    Object.entries(panels).forEach(([id, item]) => {
+      if (!item.panel || !item.trigger) return;
+      item.trigger.addEventListener("click", () => {
+        const isCurrentlyHidden = item.panel.classList.contains("is-hidden");
+        setOpen(id, isCurrentlyHidden, true);
+      });
+    });
+
+    document.querySelectorAll("[data-panel-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-panel-close");
+        if (id) setOpen(id, false, false);
+      });
+    });
+
+    /**
+     * Open the matching panel when navigated via URL hash.
+     */
+    function openFromHash() {
+      const hashId = window.location.hash.replace(/^#/, "");
+      if (
+        Object.prototype.hasOwnProperty.call(panels, hashId) &&
+        panels[hashId].panel &&
+        panels[hashId].trigger
+      ) {
+        setOpen(hashId, true, true);
+      }
+    }
+
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+  }
+
+  /**
+   * Bind validation, character counter, and submission for the inline About contact form.
+   */
+  function initAboutContactForm() {
+    const form = document.getElementById("aboutContactForm");
+    if (!form) return;
+
+    const endpoint = (form.dataset.contactEndpoint || "").trim();
+    const statusEl = form.querySelector("[data-contact-status]");
+    const submitBtn = form.querySelector("[data-contact-submit]");
+    const counterEl = form.querySelector("[data-contact-count]");
+    const msgInput = form.querySelector('textarea[name="message"]');
+    let isSubmitting = false;
+
+    /**
+     * Display a validation or submission feedback banner inside the contact form.
+     * @param {string} text
+     * @param {"success" | "error"} kind
+     */
+    function setStatus(text, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.remove("is-hidden", "is-error", "is-success");
+      if (kind) statusEl.classList.add(kind === "error" ? "is-error" : "is-success");
+    }
+
+    msgInput?.addEventListener("input", () => {
+      if (counterEl) counterEl.textContent = String(msgInput.value.length);
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (isSubmitting) return;
+
+      if (!endpoint) {
+        setStatus(
+          isEn ? "Contact endpoint is not configured." : "Endpoint kontak belum dikonfigurasi.",
+          "error"
+        );
         return;
       }
+
+      const data = new FormData(form);
+      const name = String(data.get("name") || "").trim();
+      const email = String(data.get("email") || "").trim();
+      const subject = String(data.get("subject") || "").trim();
+      const message = String(data.get("message") || "").trim();
+      const website = String(data.get("website") || "").trim();
+
+      if (!name || !email || !message) {
+        setStatus(
+          isEn ? "Please fill in name, email, and message." : "Nama, email, dan pesan wajib diisi.",
+          "error"
+        );
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setStatus(
+          isEn ? "Please enter a valid email address." : "Format email tidak valid.",
+          "error"
+        );
+        return;
+      }
+
+      const defaultBtnLabel = submitBtn ? submitBtn.textContent : "";
+      isSubmitting = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = isEn ? "Sending..." : "Mengirim...";
+      }
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            email,
+            subject,
+            message,
+            website,
+            lang: form.dataset.lang || root.getAttribute("lang") || "id",
+            page: form.dataset.page || window.location.pathname,
+          }),
+        });
+        const payload = await res.json().catch(() => ({}));
+
+        if (!res.ok || !payload.ok) {
+          const msg =
+            res.status === 429
+              ? isEn
+                ? "Too many requests. Please try again in a few minutes."
+                : "Terlalu banyak permintaan. Coba lagi beberapa menit lagi."
+              : payload.error === "invalid_email"
+                ? isEn
+                  ? "Invalid email address."
+                  : "Format email tidak valid."
+                : isEn
+                  ? "Failed to send message. Please try again later."
+                  : "Gagal mengirim pesan. Coba lagi beberapa saat lagi.";
+          setStatus(msg, "error");
+          return;
+        }
+
+        form.reset();
+        if (counterEl) counterEl.textContent = "0";
+        setStatus(
+          isEn
+            ? "Message sent! I will reply soon."
+            : "Terima kasih! Pesanmu berhasil terkirim.",
+          "success"
+        );
+      } catch {
+        setStatus(
+          isEn
+            ? "Network error while sending message."
+            : "Terjadi gangguan jaringan saat mengirim pesan.",
+          "error"
+        );
+      } finally {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = defaultBtnLabel;
+        }
+      }
     });
-  });
+  }
+
+  /**
+   * Inject language label and copy button toolbars into Hugo Chroma code blocks.
+   */
+  function initCodeCopyButtons() {
+    const blocks = document.querySelectorAll(".highlight, pre");
+    blocks.forEach((node) => {
+      if (node.tagName === "PRE" && node.closest(".highlight")) return;
+      if (node.dataset.copyReady === "true") return;
+
+      const pre =
+        node.tagName === "PRE"
+          ? node
+          : node.querySelector(".lntd:last-child pre") || node.querySelector("pre");
+      if (!pre) return;
+
+      const code = pre.querySelector("code") || pre;
+
+      /**
+       * Read raw code content without Chroma inline line-number spans.
+       * @returns {string}
+       */
+      function getCopySource() {
+        if (!code.querySelector(".ln")) {
+          return code.textContent || "";
+        }
+        const clone = code.cloneNode(true);
+        clone.querySelectorAll(".ln").forEach((el) => el.remove());
+        return clone.textContent || "";
+      }
+
+      if (!getCopySource().trim()) return;
+
+      let container = node;
+      if (node.tagName === "PRE") {
+        container = document.createElement("div");
+        container.className = "code-block-wrap";
+        pre.parentNode.insertBefore(container, pre);
+        container.appendChild(pre);
+      }
+
+      container.dataset.copyReady = "true";
+      node.dataset.copyReady = "true";
+
+      const langFromAttr = code.getAttribute("data-lang") || "";
+      const langFromClass = (/language-([a-z0-9_+-]+)/i.exec(code.className) || [])[1] || "";
+      const langLabel = (langFromAttr || langFromClass).trim();
+
+      const bar = document.createElement("div");
+      bar.className = "code-block-bar";
+
+      const langSpan = document.createElement("span");
+      langSpan.className = "code-lang-badge";
+      langSpan.textContent = langLabel || "code";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy-btn";
+      btn.setAttribute("aria-label", isEn ? "Copy code" : "Salin kode");
+      btn.textContent = isEn ? "Copy" : "Salin";
+
+      let timer = null;
+      btn.addEventListener("click", async () => {
+        try {
+          await copyText(getCopySource().replace(/\n$/, ""));
+          btn.classList.add("is-copied");
+          btn.textContent = isEn ? "Copied" : "Tersalin";
+        } catch {
+          btn.textContent = isEn ? "Failed" : "Gagal";
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.textContent = isEn ? "Copy" : "Salin";
+        }, 1800);
+      });
+
+      bar.append(langSpan, btn);
+      container.insertBefore(bar, container.firstChild);
+    });
+  }
+
+  /**
+   * Bind native Web Share API with a social share popover fallback for Blog Detail pages.
+   */
+  function initShareButtons() {
+    const wraps = document.querySelectorAll("[data-share-wrap]");
+    if (!wraps.length) return;
+
+    /**
+     * Close all open share popovers on the page.
+     */
+    function closeAll() {
+      wraps.forEach((wrap) => {
+        const menu = wrap.querySelector("[data-share-menu]");
+        const trigger = wrap.querySelector("[data-share-trigger]");
+        if (menu) menu.classList.add("is-hidden");
+        if (trigger) trigger.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    wraps.forEach((wrap) => {
+      const trigger = wrap.querySelector("[data-share-trigger]");
+      const menu = wrap.querySelector("[data-share-menu]");
+      if (!trigger || !menu) return;
+
+      const title = trigger.dataset.shareTitle || document.title;
+      const text = trigger.dataset.shareText || "";
+      const url = trigger.dataset.shareUrl || window.location.href;
+      const fullText = text ? `${title} — ${text}\n${url}` : `${title}\n${url}`;
+
+      const targets = {
+        whatsapp: `https://wa.me/?text=${encodeURIComponent(fullText)}`,
+        telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+        x: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+        linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+        email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text ? `${text}\n\n` : ""}${url}`)}`,
+      };
+
+      Object.entries(targets).forEach(([key, href]) => {
+        const link = menu.querySelector(`[data-share-target="${key}"]`);
+        if (link) link.setAttribute("href", href);
+      });
+
+      trigger.addEventListener("click", async (event) => {
+        event.stopPropagation();
+
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title, text, url });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+
+        const willOpen = menu.classList.contains("is-hidden");
+        closeAll();
+        if (willOpen) {
+          menu.classList.remove("is-hidden");
+          trigger.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      const copyBtn = menu.querySelector("[data-share-copy]");
+      if (copyBtn) {
+        const defaultLabel = copyBtn.textContent;
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await copyText(url);
+            copyBtn.textContent = isEn ? "Link copied!" : "Tautan tersalin!";
+          } catch {
+            copyBtn.textContent = isEn ? "Copy failed" : "Gagal menyalin";
+          }
+          window.setTimeout(() => {
+            copyBtn.textContent = defaultLabel;
+            closeAll();
+          }, 1200);
+        });
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-share-wrap]")) {
+        closeAll();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeAll();
+    });
+  }
 
   /**
    * Hide a broken image and activate the parent container fallback state.
@@ -1108,6 +1464,10 @@ function initApp() {
     renderAllMessages();
   }
 
+  initAboutPanels();
+  initAboutContactForm();
+  initCodeCopyButtons();
+  initShareButtons();
   initTestimonials();
   initChatWidget();
 }

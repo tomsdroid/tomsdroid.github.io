@@ -11,13 +11,6 @@
 {{ $profileSrc := strings.TrimPrefix "/" (site.Params.profileImage | default "/assets/images/profile.jpg") | relURL }}
 
 <div class="page-container">
-  <div class="detail-topbar">
-    <a href="{{ partial "href.html" "/blog/" }}" class="back-link">
-      <span aria-hidden="true">&larr;</span> {{ i18n "blog_back" }}
-    </a>
-    <span class="meta-note">{{ $cat.label }} &middot; {{ $dateStr }}</span>
-  </div>
-
   <section class="project-detail-grid blog-detail-grid">
     <article class="card detail-content-card blog-detail-article">
       <div class="article-header">
@@ -35,12 +28,33 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-outline btn-sm" data-share-article>
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5m-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3" />
-            </svg>
-            <span data-share-label>{{ i18n "share" }}</span>
-          </button>
+          {{ $isEn := eq site.Language.Lang "en" }}
+          {{ $shareText := .Description | default (.Summary | plainify | truncate 160) }}
+          <div class="share-wrap" data-share-wrap>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm"
+              data-share-trigger
+              data-share-title="{{ .Title }}"
+              data-share-text="{{ $shareText }}"
+              data-share-url="{{ .Permalink }}"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
+              {{ cond $isEn "Share" "Bagikan" }}
+            </button>
+
+            <div class="share-popover is-hidden" data-share-menu role="menu" aria-label="{{ cond $isEn "Share options" "Pilihan berbagi" }}">
+              <a class="share-option" data-share-target="whatsapp" target="_blank" rel="noopener noreferrer" role="menuitem">WhatsApp</a>
+              <a class="share-option" data-share-target="telegram" target="_blank" rel="noopener noreferrer" role="menuitem">Telegram</a>
+              <a class="share-option" data-share-target="x" target="_blank" rel="noopener noreferrer" role="menuitem">X (Twitter)</a>
+              <a class="share-option" data-share-target="linkedin" target="_blank" rel="noopener noreferrer" role="menuitem">LinkedIn</a>
+              <a class="share-option" data-share-target="email" role="menuitem">Email</a>
+              <button type="button" class="share-option share-option-btn" data-share-copy role="menuitem">
+                {{ cond $isEn "Copy Link" "Salin Tautan" }}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

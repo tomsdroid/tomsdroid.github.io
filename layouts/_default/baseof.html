@@ -20,11 +20,45 @@
   {{ $pageDesc = .Description }}
 {{ end }}
 
-{{ $ogImage := site.Params.ogImage | default "" }}
+{{ $rawOg := "" }}
 {{ if .IsPage }}
-  {{ $thumb := partial "extract-thumb.html" . }}
-  {{ if $thumb }}
-    {{ $ogImage =$thumb | absURL }}
+  {{ $thumb := strings.TrimSpace (partial "extract-thumb.html" .) }}
+  {{ if and $thumb (not (hasPrefix (lower $thumb) "data:")) }}
+    {{ $rawOg = $thumb }}
+  {{ end }}
+{{ end }}
+{{ if not $rawOg }}
+  {{ $defaultOg := strings.TrimSpace (site.Params.ogImage | default "") }}
+  {{ if and $defaultOg (not (hasPrefix (lower $defaultOg) "data:")) }}
+    {{ $rawOg = $defaultOg }}
+  {{ end }}
+{{ end }}
+
+{{ $ogImage := "" }}
+{{ if $rawOg }}
+  {{ $rawOgLower := lower $rawOg }}
+  {{ if or (hasPrefix $rawOgLower "http://") (hasPrefix $rawOgLower "https://") }}
+    {{ $ogImage = $rawOg }}
+  {{ else if hasPrefix $rawOg "//" }}
+    {{ $ogImage = printf "https:%s" $rawOg }}
+  {{ else }}
+    {{ $parsedBase := urls.Parse (site.BaseURL | default "/") }}
+    {{ $baseScheme := $parsedBase.Scheme | default "https" }}
+    {{ $baseHost := $parsedBase.Host }}
+    {{ $basePath := strings.TrimSuffix "/" $parsedBase.Path }}
+    {{ $cleanPath := strings.TrimPrefix "./" $rawOg }}
+    {{ if not (hasPrefix $cleanPath "/") }}
+      {{ $cleanPath = printf "/%s" $cleanPath }}
+    {{ end }}
+    {{ $hasSubpath := and (ne $basePath "") (or (eq $cleanPath $basePath) (hasPrefix $cleanPath (printf "%s/" $basePath))) }}
+    {{ if and $basePath (not $hasSubpath) }}
+      {{ $cleanPath = printf "%s%s" $basePath $cleanPath }}
+    {{ end }}
+    {{ if $baseHost }}
+      {{ $ogImage = printf "%s://%s%s" $baseScheme $baseHost $cleanPath }}
+    {{ else }}
+      {{ $ogImage = $cleanPath | absURL }}
+    {{ end }}
   {{ end }}
 {{ end }}
 
@@ -36,8 +70,8 @@
 {{ $nextUrl := "" }}
 {{ if .IsTranslated }}
   {{ $t := index .Translations 0 }}
-  {{ $nextLang =$t.Language.Lang | upper }}
-  {{ $nextUrl =$t.RelPermalink }}
+  {{ $nextLang = $t.Language.Lang | upper }}
+  {{ $nextUrl = $t.RelPermalink }}
 {{ else }}
   {{ range site.Home.AllTranslations }}
     {{ if ne .Language.Lang $.Language.Lang }}
@@ -112,10 +146,10 @@
     {{ end }}
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content="{{ $pageTitle }}" />
-    <meta property="twitter:description" content="{{ $pageDesc }}" />
+    <meta name="twitter:title" content="{{ $pageTitle }}" />
+    <meta name="twitter:description" content="{{ $pageDesc }}" />
     {{ with $ogImage }}
-    <meta property="twitter:image" content="{{ . }}" />
+    <meta name="twitter:image" content="{{ . }}" />
     {{ end }}
 
     <link rel="shortcut icon" href="{{ $faviconSrc }}" type="image/svg+xml" />
@@ -147,7 +181,7 @@
       rel="stylesheet"
     />
     {{ end }}
-    <link rel="stylesheet" href="{{ "assets/css/index.css" | relURL }}" />
+    <link rel="stylesheet" href="{{ "assets/css/index.css" | relURL }}?v={{ now.Unix }}" />
   </head>
 
   <body>
@@ -243,6 +277,6 @@
     </main>
 
     <script type="application/json" id="appConfig">{{ $appConfig | jsonify | safeJS }}</script>
-    <script src="{{ "assets/js/script.js" | relURL }}"></script>
+    <script src="{{ "assets/js/script.js" | relURL }}?v={{ now.Unix }}"></script>
   </body>
 </html>
