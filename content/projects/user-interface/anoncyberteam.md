@@ -12,7 +12,6 @@ tech:
   - "UI/UX Design"
   - "Wireframe"
   - "Interactive Prototype"
-figma: "https://www.figma.com/design/LIIyeKVvY5FQFDpuAS7H7S/SuperApp-ACT?m=auto&t=36XLYdGPCLXWnLKr-1"
 dribbble: "https://dribbble.com/shots/27994277-ANON-CYBER-TEAM-Cybersecurity-Community-Platform"
 demo: "https://anoncyberteam.or.id"
 thumbnail: "/assets/images/projects/act-ui-cover.webp"
