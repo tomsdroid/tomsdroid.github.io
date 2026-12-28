@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ $isEn := eq site.Language.Lang "en" }}
+<div class="page-container">
+  <article class="article-shell">
+    <div class="card detail-content-card">
+      <header class="article-header">
+        <h1 class="article-title">{{ .Title }}</h1>
+        {{ if not .Date.IsZero }}
+          <span class="meta-note">{{ cond $isEn "Last updated:" "Terakhir diperbarui:" }} {{ partial "date-id.html" .Date }}</span>
+        {{ end }}
+      </header>
+      <div class="article-body">
+        {{ .Content }}
+      </div>
+    </div>
+  </article>
+</div>
+{{ end }}
