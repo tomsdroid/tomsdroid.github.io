@@ -45,6 +45,9 @@ chatEndpoint = "https://kfdprkpplagjbkgrchfr.supabase.co/functions/v1/portfolio-
 cvUrl = "/assets/files/cv-tomy-aliyansyah.pdf"
 contactEndpoint = "https://kfdprkpplagjbkgrchfr.supabase.co/functions/v1/portfolio-api/api/about"
 
+[params.ad]
+adsenseAccount = "ca-pub-9166296959836655"
+
 [languages]
 [languages.id]
 locale = "id"

@@ -145,6 +145,10 @@
     <meta property="og:image" content="{{ . }}" />
     {{ end }}
 
+    {{ with site.Params.ad.adsenseAccount }}
+      <meta name="google-adsense-account" content="{{ . }}">
+    {{ end }}
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{ $pageTitle }}" />
     <meta name="twitter:description" content="{{ $pageDesc }}" />
